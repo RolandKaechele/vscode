@@ -103,3 +103,14 @@ version numbers. Generate the entries like this:
    `fs.writeFileSync`, UTF-8 no BOM) rather than via PowerShell, then delete
    the `.tmp/` scratch files once satisfied with the output.
 
+After committing the changelog chapters:
+
+1. `git commit` the changelog chapter files (e.g. `Add VS Code 1.x changelog
+   (with/without extensions/copilot)`), then `git push origin <branch>` to
+   publish the merge commit(s) and the changelog commit.
+2. Create the fork's release branch for the new version and push it, e.g.
+   for 1.121: `git branch release/1.121` (from the just-pushed branch tip)
+   followed by `git push origin release/1.121`. This mirrors the existing
+   `release/1.11x` branches already on `origin` and must point at the
+   fork's merged/cleaned-up commit — not at `origin/release/1.11x_orig`.
+
