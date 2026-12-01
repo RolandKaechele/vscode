@@ -1,0 +1,100 @@
+= VS Code 1.121 Changelog (Full Upstream - includes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.121` into
+`release/1.120`, covering the complete upstream change set, split into the
+core/workbench changes (also applied to this fork) and the changes scoped to
+the `extensions/copilot` built-in extension (NOT applied to this fork - see
+link:v1.121-changelog-without-copilot-extension.adoc[the fork changelog] for
+what actually landed here). Each entry links to the originating pull request
+on https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+include::v1.121-changelog-without-copilot-extension.adoc[tag=core-entries]
+
+== GitHub Copilot Extension Changes (`extensions/copilot`, not applied to this fork)
+
+* [cherry-pick] Add Claude Haiku 4.5 to extended cache TTL eligibility (link:https://github.com/microsoft/vscode/pull/317139[#317139])
+* [cherry-pick] Session title and session delete updates (link:https://github.com/microsoft/vscode/pull/317191[#317191])
+* Add archived state management and worktree sharing for chat sessions (link:https://github.com/microsoft/vscode/pull/316561[#316561])
+* Add BYOK test coverage for utility model override resolution
+* Add GPT-5.5 prompt experiment flags (link:https://github.com/microsoft/vscode/pull/315603[#315603])
+* Add prompt rules for mermaid fenced code block
+* Add quota reached message (link:https://github.com/microsoft/vscode/pull/316519[#316519])
+* Adding UI for external ingest enablement
+* address PR comments
+* Adjust tool tip description for Auto model
+* agent host otel: document settings + DB mode in monitoring docs
+* Agents picker: include private repos in search results (link:https://github.com/microsoft/vscode/pull/316495[#316495])
+* Anthropic 1h cache TTL: expand model list, add message-breakpoint sub-toggle (link:https://github.com/microsoft/vscode/pull/316679[#316679])
+* Anthropic Messages API: add extended (1h) prompt cache TTL behind experiment (link:https://github.com/microsoft/vscode/pull/316178[#316178])
+* Avoid blocking Copilot model metadata on utility aliases
+* Await copilot CLI metadata persistence (link:https://github.com/microsoft/vscode/pull/316507[#316507])
+* Bump @protobufjs/utf8 from 1.1.0 to 1.1.1 in /extensions/copilot (link:https://github.com/microsoft/vscode/pull/316048[#316048])
+* Bump fast-uri from 3.0.5 to 3.1.2 in /extensions/copilot (link:https://github.com/microsoft/vscode/pull/315358[#315358])
+* Bump hono from 4.12.14 to 4.12.18 in /extensions/copilot (link:https://github.com/microsoft/vscode/pull/315429[#315429])
+* Bump protobufjs from 7.5.5 to 7.5.8 in /extensions/copilot (link:https://github.com/microsoft/vscode/pull/316074[#316074])
+* change vsc promptD (link:https://github.com/microsoft/vscode/pull/316733[#316733])
+* Chat input notification fixes (link:https://github.com/microsoft/vscode/pull/316105[#316105])
+* Check for pwsh
+* Chronicle: fold sub-agent sessions into parent timeline and address session overwrite issue (link:https://github.com/microsoft/vscode/pull/316542[#316542])
+* copilot: do not publish synthesized BYOK utility aliases
+* copilot: fix utility alias publishing for BYOK overrides
+* copilot: harden utility-override validation and cache invalidation
+* copilot: honor chat.utilityModel and chat.utilitySmallModel overrides
+* copilot: invalidate cached semantic search endpoint on model refresh
+* copilot: publish utility aliases for non-copilot override targets
+* copilot: strict utility-model override resolution
+* Disable chat input notifications for PRU users (link:https://github.com/microsoft/vscode/pull/315898[#315898])
+* Emit strict: false on deferred tools in Responses API (link:https://github.com/microsoft/vscode/pull/316115[#316115])
+* Enable chat.freezeCustomizationsIndex by default (link:https://github.com/microsoft/vscode/pull/316466[#316466])
+* Enhance buildUtilityAliasModelInfo to support Copilot endpoints and synthesize for non-Copilot endpoints with shared model IDs
+* Enhance utility alias model info to include requiresAuthorization for BYOK overrides
+* ensuer bg todo agent isn't invoked on subagent runs
+* exponentially backoff todo agent on no ops
+* feat: make stream a caller-controlled passthrough in Messages API (link:https://github.com/microsoft/vscode/pull/311003[#311003])
+* feat: raise background todo agent invocation thresholds
+* feat(bg-todo): collapse ToolCategory to substantive/excluded and rework invocation policy
+* Fix BG Todo Agent calls
+* fix comment
+* Fix Copilot CLI per-turn credits not persisting (link:https://github.com/microsoft/vscode/pull/315900[#315900])
+* Fix multiple billing entity message (link:https://github.com/microsoft/vscode/pull/316079[#316079])
+* fix: correct background todo agent prompt behaviour
+* fix: enable copilot-local ESLint rules in PR CI (link:https://github.com/microsoft/vscode/pull/316121[#316121])
+* fix: filter images from telemetry render to prevent supportsVision crash (fixes #315729) (link:https://github.com/microsoft/vscode/pull/315735[#315735])
+* Freeze customizations-index per conversation to stabilize system prompt cache (link:https://github.com/microsoft/vscode/pull/316191[#316191])
+* Gate external ingest on policy on token
+* Gate replayed thinking blocks on same-model match for all rounds (link:https://github.com/microsoft/vscode/pull/316664[#316664])
+* Handle quota errors for claude CLI (link:https://github.com/microsoft/vscode/pull/316310[#316310])
+* Improve CLI quota message (link:https://github.com/microsoft/vscode/pull/315797[#315797])
+* Local sql improvements (link:https://github.com/microsoft/vscode/pull/316694[#316694])
+* Log Hydra per-dimension scores in automode.routerDecision telemetry
+* NES: opt-in global-budget cascade for prompt parts (link:https://github.com/microsoft/vscode/pull/315565[#315565])
+* nes(xtab): detect duplicate additions in diff-patch + adversarial-review fixes (link:https://github.com/microsoft/vscode/pull/315251[#315251])
+* Optimize agent mode instructions handling for efficiency (link:https://github.com/microsoft/vscode/pull/316152[#316152])
+* Prompt updates for A/B testing. (link:https://github.com/microsoft/vscode/pull/316283[#316283])
+* Re-enable multifile-edit-claude stests with claude-sonnet-4.5 (link:https://github.com/microsoft/vscode/pull/316126[#316126])
+* Refactor getSDKAgents to avoid using SDK for finding agents temporarily (link:https://github.com/microsoft/vscode/pull/316153[#316153])
+* Refresh utility aliases across provider changes
+* Remove Copilot Memory (CAPI) feature (link:https://github.com/microsoft/vscode/pull/315813[#315813])
+* Remove deprecated token fields (link:https://github.com/microsoft/vscode/pull/316230[#316230])
+* Remove github.copilot.chat.responsesApi.toolSearchTool.enabled setting (link:https://github.com/microsoft/vscode/pull/315886[#315886])
+* Remove github.copilot.chat.tools.memory.enabled setting (link:https://github.com/microsoft/vscode/pull/315879[#315879])
+* Remove old telemetry pipeline (link:https://github.com/microsoft/vscode/pull/316236[#316236])
+* Remove trunction for session sync (link:https://github.com/microsoft/vscode/pull/316097[#316097])
+* Responses API tests: use single-quoted string to satisfy lint rule
+* Responses API: propagate response.error + Azure-spec'd copyright fallback
+* Responses API: translate terminal events into typed completions
+* Return final answer text when snippet hydration errors (link:https://github.com/microsoft/vscode/pull/316094[#316094])
+* send telemetry for CLI tool calls (link:https://github.com/microsoft/vscode/pull/316135[#316135])
+* test(bg-todo): align policy tests with raised invocation thresholds
+* test(bg-todo): update tests for substantive tool classification and new policy
+* tool call events for AH and Claude CLI as well (link:https://github.com/microsoft/vscode/pull/316291[#316291])
+* Update extensions/copilot/src/extension/chatSessions/copilotcli/node/copilotCli.ts
+* Update extensions/copilot/src/extension/conversation/vscode-node/languageModelAccess.ts
+* Update in-chat message for credit limit (link:https://github.com/microsoft/vscode/pull/315135[#315135])
+* Use GPT-5.4 large prompt as default (link:https://github.com/microsoft/vscode/pull/316567[#316567])
