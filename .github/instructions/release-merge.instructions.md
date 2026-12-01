@@ -70,3 +70,36 @@ CLI/agent extension and its build/CI integration). When merging an upstream
   instead, even for large repetitive removals (e.g. stripping a whole
   copilot-only config block) — only use a terminal for read-only git/grep
   inspection commands during a merge.
+
+## Changelog chapters
+
+After the merge commit lands, add a changelog chapter pair for the new
+version under `documents/Changelog/chapters/` and link it from
+`documents/Changelog/index.adoc` (new version section goes first, above the
+previous one), committed separately (e.g. `Add VS Code 1.x changelog
+(with/without extensions/copilot)`). Follow the existing `vX.Y-changelog-*.adoc`
+files as the template for headers/wording, substituting the new/previous
+version numbers. Generate the entries like this:
+
+1. Get the non-merge commit subjects and changed paths between the two
+   `_orig` release points, e.g.:
+   `git log --no-merges --name-only --pretty=format:"@@COMMIT@@%H@@%s" origin/release/1.X_orig..origin/release/1.Y_orig`
+   (redirect to a file under `.tmp/`, not the OS temp dir or the repo root).
+2. Write a throwaway Node script (`.tmp/*.mjs` — repo `package.json` has
+   `"type": "module"`) to parse that log: for each commit, classify it as
+   copilot-only if every changed path starts with `extensions/copilot/`,
+   otherwise core. Convert a trailing `(#NNNNN)` in the subject into
+   `(link:https://github.com/microsoft/vscode/pull/NNNNN[#NNNNN])`. Do not
+   deduplicate — identical subjects (e.g. multiple `wip`/`updates component
+   explorer` commits) are kept as repeated bullets, matching prior chapters.
+   Sort each list case-insensitively (`localeCompare` with `sensitivity:
+   'base'`).
+3. The "without copilot extension" chapter wraps the core entries in a
+   `// tag::core-entries[]` / `// end::core-entries[]` asciidoc block; the
+   "with copilot extension" chapter `include::`s that tag and appends a
+   `== GitHub Copilot Extension Changes` section with the copilot-only
+   entries.
+4. Write the two `.adoc` files directly from the Node script (plain
+   `fs.writeFileSync`, UTF-8 no BOM) rather than via PowerShell, then delete
+   the `.tmp/` scratch files once satisfied with the output.
+
