@@ -82,7 +82,15 @@ file.
      report back with `vscode_askQuestions`: offer a "Successful" option
      plus a free-text field for pasting the actual output/error if it
      wasn't. Wait for their answer before moving to the next command.
-6. Commit the merge once it compiles cleanly.
+6. Commit the merge once it compiles cleanly. This triggers the husky
+   `pre-commit` hook, which runs the full hygiene check (gulp hygiene/ESLint)
+   across every changed file — with hundreds of files touched by a release
+   merge, this can take several minutes with no intermediate output, and the
+   terminal tool's own completion detection cannot be trusted for it any
+   more than for the compile commands in step 5. Run it with a long or no
+   timeout and be prepared to wait; if it's unclear whether it's still
+   running, check with `vscode_askQuestions` for the user to confirm
+   completion rather than guessing or re-running `git commit` concurrently.
 7. Generate the `{NEW}` changelog chapter pair under
    `documents/Changelog/chapters/` (`v{NEW}-changelog-with-copilot-extension.adoc`
    and `v{NEW}-changelog-without-copilot-extension.adoc`) using

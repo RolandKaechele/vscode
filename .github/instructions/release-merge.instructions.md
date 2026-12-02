@@ -42,6 +42,14 @@ CLI/agent extension and its build/CI integration). When merging an upstream
 - Also run `npm run compile` once, since the merge can touch `build/gulpfile*.ts`
   and `build/lib/**` directly — `compile-check-ts-native` only type-checks
   `src/`, it won't catch build-script breakage from the exclusion cleanup.
+- `git commit`-ing the merge runs the husky `pre-commit` hook
+  (`npm run -s precommit`), which runs the full hygiene check (gulp
+  hygiene/ESLint/stylelint) over every changed file. For a release merge
+  that touches hundreds of files, this can take several minutes with no
+  intermediate output — don't assume a hung terminal or a failed command
+  just because nothing is printed for a while, and don't re-run `git commit`
+  concurrently on a hunch; wait it out (or confirm with the user) before
+  concluding it failed.
 - This fork does not adopt "vibe coding" defaults: the settings
   `chat.defaultToCopilotHarness` and `chat.editor.preferCopilotHarness` (or
   any equivalently-named setting that defaults chat to an external Copilot
