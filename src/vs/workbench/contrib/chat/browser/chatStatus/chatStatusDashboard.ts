@@ -102,13 +102,18 @@ export class ChatStatusDashboard extends DomWidget {
 
 	private static readonly QUICK_SETTINGS_COLLAPSED_KEY = 'chatStatusDashboard.quickSettingsCollapsed';
 
+	// Status entries surfaced elsewhere (e.g. chat-input pill) and skipped here.
+	private static readonly HIDDEN_ENTRY_IDS = new Set<string>([
+		'copilot.otelStatus',
+	]);
+
 	readonly element = $('div.chat-status-bar-entry-tooltip');
 
 	private readonly dateFormatter = safeIntl.DateTimeFormat(language, { month: 'short', day: 'numeric' });
 	private readonly timeFormatter = safeIntl.DateTimeFormat(language, { hour: 'numeric', minute: 'numeric' });
 	private readonly quotaPercentageFormatter = safeIntl.NumberFormat(undefined, { maximumFractionDigits: 0, minimumFractionDigits: 0 });
 	private readonly quotaCreditsFormatter = safeIntl.NumberFormat(language, { maximumFractionDigits: 2, minimumFractionDigits: 0 });
-	private readonly quotaCreditsCompactFormatter = safeIntl.NumberFormat(language, { notation: 'compact', maximumFractionDigits: 1, minimumFractionDigits: 0 });
+
 
 	constructor(
 		private readonly options: IChatStatusDashboardOptions | undefined,
@@ -140,14 +145,14 @@ export class ChatStatusDashboard extends DomWidget {
 		const { chat, premiumChat, completions } = this.chatEntitlementService.quotas;
 		const hasQuotas = !!(chat || premiumChat);
 		const isAnonymousWithSentiment = this.chatEntitlementService.anonymous && this.chatEntitlementService.sentiment.completed;
-		const isPooledQuotaDepleted = premiumChat?.unlimited && premiumChat.hasQuota === false && !(this.chatEntitlementService.quotas.additionalUsageEnabled ?? false);
+		const isPooledQuotaDepleted = premiumChat?.unlimited && premiumChat.hasQuota === false;
 		const hasUsageSection = hasQuotas || isAnonymousWithSentiment;
 		const hasVisibleUsageContent = chat?.unlimited === false ||
 			premiumChat?.unlimited === false ||
 			(!this.options?.compactQuotaLayout && completions?.unlimited === false) ||
 			isAnonymousWithSentiment ||
 			isPooledQuotaDepleted;
-		const contributedEntries = [...this.chatStatusItemService.getEntries()];
+		const contributedEntries = [...this.chatStatusItemService.getEntries()].filter(entry => !ChatStatusDashboard.HIDDEN_ENTRY_IDS.has(entry.id));
 		const hasQuickSettingsContent =
 			!this.options?.disableInlineSuggestionsSettings ||
 			!this.options?.disableModelSelection ||
@@ -726,10 +731,13 @@ export class ChatStatusDashboard extends DomWidget {
 		quotaPercentage.tabIndex = isCompact ? -1 : 0;
 
 		const indicatorElement = $('div.quota-indicator', undefined,
-			$('div.quota-title', undefined, isCompact ? compactTitle : label),
+			$('div.quota-title', undefined,
+				$('span', undefined, isCompact ? compactTitle : label),
+				...isCompact ? [] : [resetValue]
+			),
 			$('div.quota-details', undefined,
 				quotaPercentage,
-				resetValue
+				...isCompact ? [resetValue] : []
 			),
 			...isCompact ? [] : [$('div.quota-bar', undefined, quotaBit)]
 		);
@@ -760,13 +768,8 @@ export class ChatStatusDashboard extends DomWidget {
 				const used = currentQuota.quotaRemaining !== undefined
 					? total - currentQuota.quotaRemaining
 					: total * (100 - currentQuota.percentRemaining) / 100;
-				const compactThreshold = 100_000;
-				const usedFormatted = used >= compactThreshold
-					? this.quotaCreditsCompactFormatter.value.format(used)
-					: this.quotaCreditsFormatter.value.format(used);
-				const totalFormatted = total >= compactThreshold
-					? this.quotaCreditsCompactFormatter.value.format(total)
-					: this.quotaCreditsFormatter.value.format(total);
+				const usedFormatted = this.quotaCreditsFormatter.value.format(used);
+				const totalFormatted = this.quotaCreditsFormatter.value.format(total);
 				quotaValueText.textContent = localize('quotaCreditsDisplay', "{0} / {1}", usedFormatted, totalFormatted);
 				quotaValueSuffix.textContent = isCompact
 					? localize('quotaLabelUsed', "{0} used", label)
@@ -823,20 +826,31 @@ export class ChatStatusDashboard extends DomWidget {
 			const maxUsedPercentage = allQuotas.length > 0 ? Math.max(...allQuotas.map(q => Math.max(0, 100 - q.percentRemaining))) : 0;
 			const isPooledQuotaExhausted = quotas.premiumChat?.unlimited && quotas.premiumChat.hasQuota === false;
 
-			if (maxUsedPercentage >= 100 && additionalUsageEnabled) {
+			// Business/Enterprise: hasQuota === false is the authoritative signal
+			// that the org has blocked usage, regardless of overages or remaining quota.
+			if (isEnterpriseUser && isPooledQuotaExhausted) {
 				quotaCallout.style.display = '';
 				quotaCallout.className = 'quota-callout info';
 				calloutIcon.className = `callout-icon ${ThemeIcon.asClassName(Codicon.info)}`;
-				calloutText.textContent = isUsageBasedBilling
-					? localize('quotaAdditionalUsageActive', "Additional budget is configured. Usage will continue until limits reset.")
-					: localize('quotaBudgetActive', "Premium request budget is configured. Usage will continue until limits reset.");
+				calloutText.textContent = localize('quotaBudgetExceededEnterprise', "Your organization or enterprise has exceeded its Copilot budget. Contact your admin to resume usage.");
+			} else if (maxUsedPercentage >= 100 && additionalUsageEnabled) {
+				quotaCallout.style.display = '';
+				quotaCallout.className = 'quota-callout info';
+				calloutIcon.className = `callout-icon ${ThemeIcon.asClassName(Codicon.info)}`;
+				calloutText.textContent = isEnterpriseUser
+					? localize('quotaAdditionalUsageActiveEnterprise', "You've used your included credits. Your organization covers additional usage, so you can keep working.")
+					: isUsageBasedBilling
+						? localize('quotaAdditionalUsageActive', "Additional budget is configured. Usage will continue until limits reset.")
+						: localize('quotaBudgetActive', "Premium request budget is configured. Usage will continue until limits reset.");
 			} else if (maxUsedPercentage >= 75 && maxUsedPercentage < 100 && additionalUsageEnabled) {
 				quotaCallout.style.display = '';
 				quotaCallout.className = 'quota-callout info';
 				calloutIcon.className = `callout-icon ${ThemeIcon.asClassName(Codicon.info)}`;
-				calloutText.textContent = isUsageBasedBilling
-					? localize('quotaAdditionalUsageApproaching', "Once the limit is reached, additional budget will be used.")
-					: localize('quotaBudgetApproaching', "Once the limit is reached, premium request budget will be used.");
+				calloutText.textContent = isEnterpriseUser
+					? localize('quotaAdditionalUsageApproachingEnterprise', "You're approaching your included credits. Your organization covers additional usage, so there's no interruption.")
+					: isUsageBasedBilling
+						? localize('quotaAdditionalUsageApproaching', "Once the limit is reached, additional budget will be used.")
+						: localize('quotaBudgetApproaching', "Once the limit is reached, premium request budget will be used.");
 			} else if ((maxUsedPercentage >= 100 || isPooledQuotaExhausted) && !additionalUsageEnabled) {
 				quotaCallout.style.display = '';
 				quotaCallout.className = 'quota-callout info';
