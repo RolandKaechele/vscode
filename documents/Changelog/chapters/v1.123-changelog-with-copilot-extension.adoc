@@ -1,0 +1,82 @@
+= VS Code 1.123 Changelog (Full Upstream - includes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.123` into
+`release/1.122`, covering the complete upstream change set, split into the
+core/workbench changes (also applied to this fork) and the changes scoped to
+the `extensions/copilot` built-in extension (NOT applied to this fork - see
+link:v1.123-changelog-without-copilot-extension.adoc[the fork changelog] for
+what actually landed here). Each entry links to the originating pull request
+on https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+include::v1.123-changelog-without-copilot-extension.adoc[tag=core-entries]
+
+== GitHub Copilot Extension Changes (`extensions/copilot`, not applied to this fork)
+
+*  Chronicle cost-tips: scope to interactive VS Code chat with explicit opt-in for other agent surfaces (link:https://github.com/microsoft/vscode/pull/318625[#318625])
+* [Cherry-pick release/1.123] Pick up current and future Claude models for tool search and prompt routing (link:https://github.com/microsoft/vscode/pull/320518[#320518])
+* [cherry-pick] chat-lib: preserve target document URI on NES results (link:https://github.com/microsoft/vscode/pull/319333[#319333])
+* [cherry-pick] Gate subagents for BYOK endpoints and require gemini-3-flash for execution subagent (link:https://github.com/microsoft/vscode/pull/319476[#319476])
+* [cherry-pick] Short-circuit getAllChatEndpoints lookup for execution subagent (link:https://github.com/microsoft/vscode/pull/319483[#319483])
+* [Search Subagent] Handle context window limit exceeded error (link:https://github.com/microsoft/vscode/pull/316529[#316529])
+* Add detailed token usage (link:https://github.com/microsoft/vscode/pull/319264[#319264])
+* Add gemini exp setting to disable GetChangedFiles tool (link:https://github.com/microsoft/vscode/pull/319079[#319079])
+* Add xtab275AggressivenessHighLow, which only tags aggressiveness at high/low eagerness levels (link:https://github.com/microsoft/vscode/pull/315043[#315043])
+* Adding pdf support (link:https://github.com/microsoft/vscode/pull/318812[#318812])
+* Address image dimension telemetry review feedback
+* Allow summarization threshold setting to be a ratio or token count (link:https://github.com/microsoft/vscode/pull/319220[#319220])
+* build(deps-dev): bump tmp from 0.2.4 to 0.2.6 in /extensions/copilot (link:https://github.com/microsoft/vscode/pull/318513[#318513])
+* build(deps): bump qs from 6.14.2 to 6.15.2 in /extensions/copilot (link:https://github.com/microsoft/vscode/pull/318275[#318275])
+* byok: address review feedback for reasoning fields
+* byok: echo reasoning back to thinking models on Chat Completions
+* Chat OTel: enrich Claude agent spans with github.copilot.* attributes
+* Chronicle: fold execution_subagent trajectory into parent session (link:https://github.com/microsoft/vscode/pull/318475[#318475])
+* Chronicle: fold search_subagent trajectory into parent session (link:https://github.com/microsoft/vscode/pull/318491[#318491])
+* Chronicle: handle undefined CapturingToken in execution_subagent (link:https://github.com/microsoft/vscode/pull/318503[#318503])
+* Chronicle: per-subcommand telemetry attribution for sessionStoreSql tool (link:https://github.com/microsoft/vscode/pull/319054[#319054])
+* claude: load Agent SDK from companion extension instead of bundling (link:https://github.com/microsoft/vscode/pull/319263[#319263])
+* copilot: remove leftover code from /tests test-generation codelens (link:https://github.com/microsoft/vscode/pull/318609[#318609])
+* Correcting the model family for tool search (link:https://github.com/microsoft/vscode/pull/318608[#318608])
+* Disable CLI sandbox (link:https://github.com/microsoft/vscode/pull/319377[#319377])
+* Disable execution subagent by default (link:https://github.com/microsoft/vscode/pull/319095[#319095])
+* Do not show multipliers for cloud model picker for UBB accounts (link:https://github.com/microsoft/vscode/pull/318416[#318416])
+* feat: add languageDiagnosticsService option for nes/inline completion provider (link:https://github.com/microsoft/vscode/pull/317678[#317678])
+* Fix /doc placing Python docstrings before decorators (link:https://github.com/microsoft/vscode/pull/318571[#318571])
+* Fix BYOK invalid stateful marker retries (link:https://github.com/microsoft/vscode/pull/317292[#317292])
+* Fix layering: inject extractToolParameters via state; tighten truncate
+* Fix MXC_BIN_DIR (link:https://github.com/microsoft/vscode/pull/317981[#317981])
+* Fix read_cell_output incorrectly reporting all outputs as too large (link:https://github.com/microsoft/vscode/pull/318148[#318148])
+* fix: set headerRequestId in telemetry for GhostText requests
+* fix: update headerRequestId in telemetry to reflect winning choice
+* Forward network allow/deny lists (link:https://github.com/microsoft/vscode/pull/317981[#317981])
+* Honor /compact summary when auto-summarization is disabled (link:https://github.com/microsoft/vscode/pull/318132[#318132])
+* Ignore unsupported host lists on macOS (link:https://github.com/microsoft/vscode/pull/317981[#317981])
+* Live streaming for Task API cloud agent sessions (link:https://github.com/microsoft/vscode/pull/319077[#319077])
+* Log aggregate input image dimensions for Copilot telemetry
+* Make session sync flush params exp controllable (link:https://github.com/microsoft/vscode/pull/318468[#318468])
+* nes: enable cursor jump by default (link:https://github.com/microsoft/vscode/pull/318426[#318426])
+* otel: add regression test for -1m-internal variant suffix
+* otel: normalize gen_ai.response.model to match request format
+* otel: normalize when response strips a request-only suffix
+* otel: reuse normalized response model across span, metric, and event
+* Pass sandbox configuration to the SDK (link:https://github.com/microsoft/vscode/pull/317981[#317981])
+* Perf: Dedupe tool-definition JSON across telemetry/OTel sites (link:https://github.com/microsoft/vscode/pull/318477[#318477])
+* Prevent cache timeouts during long tool calls (link:https://github.com/microsoft/vscode/pull/316277[#316277])
+* Process response headers on 402 (link:https://github.com/microsoft/vscode/pull/318838[#318838])
+* Propagate ourRequestId as headerRequestId for ghostText NES telemetry
+* Relax event flush cadence and filter delta events for session sync (link:https://github.com/microsoft/vscode/pull/318444[#318444])
+* Report 1h vs 5m Anthropic cache-creation token split in telemetry (link:https://github.com/microsoft/vscode/pull/319172[#319172])
+* Report Anthropic thinking_tokens as reasoning tokens in telemetry (link:https://github.com/microsoft/vscode/pull/319185[#319185])
+* Simplify authentication change handling in CopilotCLIModels (link:https://github.com/microsoft/vscode/pull/318474[#318474])
+* stop localizing date in prompt (link:https://github.com/microsoft/vscode/pull/318675[#318675])
+* Tasks API events pagination (link:https://github.com/microsoft/vscode/pull/318852[#318852])
+* thinking: support reasoning_content and reasoning fields
+* Trim local agent system message so leading codespans render (link:https://github.com/microsoft/vscode/pull/319024[#319024])
+* Tweak Anthropic Opus prompt routing and tool-search heuristics (link:https://github.com/microsoft/vscode/pull/318597[#318597])
+* Update settings and docs for Execution Subagent rollout based on Gemini-3-Flash (link:https://github.com/microsoft/vscode/pull/319023[#319023])
+* xtab: add PatchBased02 line-number variants and strategy-defaults map (link:https://github.com/microsoft/vscode/pull/318718[#318718])
