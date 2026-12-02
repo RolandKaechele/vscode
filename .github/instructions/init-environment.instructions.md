@@ -79,3 +79,14 @@ present. After running `npm run compile`, ask the user to confirm the command
 has actually finished (e.g. by pasting the final `Finished 'compile' after
 ...` line) before relying on its result or proceeding with dependent steps.
 
+## Learnings
+* On Windows, `npm install` can fail rebuilding native modules (e.g.
+  `@vscode/native-watchdog`) with MSBuild error MSB8040 ("Spectre-mitigated
+  libraries are required for this project"). This means the installed Visual
+  Studio toolchain is missing the Spectre-mitigated MSVC libraries. Fix via
+  the Visual Studio Installer → Modify → Individual components → install the
+  Spectre-mitigated libs for the needed architecture(s), then re-run
+  `npm install`. This is a local toolchain issue, not a problem with the
+  repo's dependencies or source changes.
+
+
