@@ -1,0 +1,94 @@
+= VS Code 1.122 Changelog (Full Upstream - includes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.122` into
+`release/1.121`, covering the complete upstream change set, split into the
+core/workbench changes (also applied to this fork) and the changes scoped to
+the `extensions/copilot` built-in extension (NOT applied to this fork - see
+link:v1.122-changelog-without-copilot-extension.adoc[the fork changelog] for
+what actually landed here). Each entry links to the originating pull request
+on https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+include::v1.122-changelog-without-copilot-extension.adoc[tag=core-entries]
+
+== GitHub Copilot Extension Changes (`extensions/copilot`, not applied to this fork)
+
+* [cherry-pick] Add xtab275AggressivenessHighLow, which only tags aggressiveness at high/low eagerness levels (link:https://github.com/microsoft/vscode/pull/318357[#318357])
+* [cherry-pick] Do not show multipliers for cloud model picker for UBB accounts (link:https://github.com/microsoft/vscode/pull/318427[#318427])
+* [Search Subagent] Don't disclose paths outside of current workspace (link:https://github.com/microsoft/vscode/pull/317213[#317213])
+* Add aggregate image metadata to Copilot telemetry
+* Add cli session information for Copilot CLI: implement turn count, creation time (link:https://github.com/microsoft/vscode/pull/317905[#317905])
+* Add ExecutionPolicy Bypass for powershell hooks (link:https://github.com/microsoft/vscode/pull/317383[#317383])
+* Add Haiku 4.5 to extended cache TTL eligibility
+* Add Model, ConversationId, and RequestId to the gent.tool.responselength telmetry event
+* Add turn to the GHCP telmetry event response.success
+* address comments
+* address PR feedback: use LanguageModelChatMessageRole enum and add tool_result fallback
+* Agents - refresh repository state after git operation (ex: commit, sync) (link:https://github.com/microsoft/vscode/pull/317317[#317317])
+* Agents - set additional context for git operations (link:https://github.com/microsoft/vscode/pull/317479[#317479])
+* bg todo: add cross-turn awareness to background todo prompts
+* bg todo: add tests for cross-turn policy scoping and turn-aware history
+* bg todo: address PR review comments
+* bg todo: scope policy to current-turn activity and guard final review against stale turns
+* build(deps): bump @nevware21/ts-utils from 0.12.5 to 0.14.0 in /extensions/copilot (link:https://github.com/microsoft/vscode/pull/317872[#317872])
+* Bump ws from 8.19.0 to 8.20.1 in /extensions/copilot (link:https://github.com/microsoft/vscode/pull/317155[#317155])
+* BYOK custom endpoint:  Respect user-supplied api-key / Authorization header (link:https://github.com/microsoft/vscode/pull/317897[#317897])
+* chore: update copilot lockfile (link:https://github.com/microsoft/vscode/pull/317482[#317482])
+* Chronicle: Add cost-tips command (link:https://github.com/microsoft/vscode/pull/317809[#317809])
+* Chronicle: Anchor SQL dialect in the tool & add skill ref to prompts (link:https://github.com/microsoft/vscode/pull/317438[#317438])
+* Chronicle: Circuit breaker improvement and empty result hint (link:https://github.com/microsoft/vscode/pull/317670[#317670])
+* Chronicle: handle policy-blocked and rate-limited responses gracefully (link:https://github.com/microsoft/vscode/pull/317646[#317646])
+* Cloud Agent: Tasks API experimental setting and backend (link:https://github.com/microsoft/vscode/pull/317206[#317206])
+* Cloud agents on task API - Initial part (link:https://github.com/microsoft/vscode/pull/317659[#317659])
+* Cloud agents: preserve archive state across v1↔v2 backend flip (link:https://github.com/microsoft/vscode/pull/317860[#317860])
+* copilot: truncate long lines in read_file results (link:https://github.com/microsoft/vscode/pull/317862[#317862])
+* debug: fix copilot-debug command to ensure nonce
+* Default reasoning effort to first advertised level for unspecified families (link:https://github.com/microsoft/vscode/pull/317622[#317622])
+* docs(otel): document github.copilot.* attributes and mark copilot_chat.repo.* legacy
+* docs(otel): sprint plan for github.copilot.* parity
+* Don't emit empty <customizationsUpdate> on terminal steering turns (link:https://github.com/microsoft/vscode/pull/318128[#318128])
+* Don't group built-in tools when tool search is active (link:https://github.com/microsoft/vscode/pull/318123[#318123])
+* Don't show 0x for BYOK models (link:https://github.com/microsoft/vscode/pull/317188[#317188])
+* emit assistant.usage events for VS Code Chat sessions (link:https://github.com/microsoft/vscode/pull/317677[#317677])
+* Enable chronicle search (link:https://github.com/microsoft/vscode/pull/317406[#317406])
+* feat: add per-model capability overrides for advanced configuration (link:https://github.com/microsoft/vscode/pull/317237[#317237])
+* feat(otel): add github.copilot.* attribute constants and hash helper
+* feat(otel): dual-emit git context under github.copilot.git.* and derive github.org
+* feat(otel): dual-emit reasoning tokens with gen_ai.usage.reasoning.output_tokens
+* feat(otel): enrich execute_hook with decision, tool_names, duration
+* feat(otel): stamp github.copilot.agent.type on invoke_agent span
+* feat(otel): structured github.copilot.tool.parameters.* on execute_tool spans
+* fix
+* Fix BYOK regression for non-OAuth Copilot token pathways (eval proxy) (link:https://github.com/microsoft/vscode/pull/318092[#318092])
+* Fix Copilot CLI sessions hanging on patch apply after stream close (link:https://github.com/microsoft/vscode/pull/317307[#317307])
+* Fix stale background compaction across model switches and /compact (link:https://github.com/microsoft/vscode/pull/317163[#317163])
+* Fix tool telemetry test spy setup
+* fix type
+* fix: guard against invalid line in provideAltTextQuickFix (fixes #318227) (link:https://github.com/microsoft/vscode/pull/318228[#318228])
+* fix: handle corrupted session files gracefully in getChatHistoryImpl (fixes #317566) (link:https://github.com/microsoft/vscode/pull/317576[#317576])
+* fix: return undefined instead of throwing when branch name is too short (fixes #316445) (link:https://github.com/microsoft/vscode/pull/316451[#316451])
+* fix: validate copilotTelemetryURL before setting endpointUrl (fixes #316446)
+* fix(otel): address PR review feedback
+* fix(otel): avoid undefined-branch type in execute_hook attributes spread
+* fix(otel): deduplicate system prompt between gen_ai.system_instructions and gen_ai.input.messages
+* fix(otel): include VS Code snake_case tool names in tool.parameters extraction
+* Messages API: skip historical thinking blocks to avoid 400s (link:https://github.com/microsoft/vscode/pull/318076[#318076])
+* Potential fix for pull request finding
+* refactor(otel): share BYOK OTel capture, harden chatMLFetcher system collection
+* Reject path traversal in Create Workspace file tree (link:https://github.com/microsoft/vscode/pull/318057[#318057])
+* Remove condition for displaying custom endpoint in package.json
+* Remove project setup info tool (link:https://github.com/microsoft/vscode/pull/317284[#317284])
+* Report existing turn in response success telemetry
+* Sanity test: enrich agent-mode timeout error with stream diagnostics
+* Sanity test: tighten agent-mode prompt so the model can't skip the tool call
+* Sanity tests: stop constructing a second ConversationFeature (link:https://github.com/microsoft/vscode/pull/316732[#316732])
+* Session title and session delete updates (link:https://github.com/microsoft/vscode/pull/317182[#317182])
+* tabs -> spaces for copilot/package.json
+* tools: correctly resolve symlinks in editFileToolUtils (link:https://github.com/microsoft/vscode/pull/317411[#317411])
+* Tweak Anthropic Opus tool-search heuristics (1.122) (link:https://github.com/microsoft/vscode/pull/318598[#318598])
+* Update modelSupportsExtendedCacheTtl test expectations for Haiku 4.5

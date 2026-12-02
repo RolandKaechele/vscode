@@ -77,31 +77,31 @@ After the merge commit lands, add a changelog chapter pair for the new
 version under `documents/Changelog/chapters/` and link it from
 `documents/Changelog/index.adoc` (new version section goes first, above the
 previous one), committed separately (e.g. `Add VS Code 1.x changelog
-(with/without extensions/copilot)`). Follow the existing `vX.Y-changelog-*.adoc`
-files as the template for headers/wording, substituting the new/previous
-version numbers. Generate the entries like this:
+(with/without extensions/copilot)`).
 
-1. Get the non-merge commit subjects and changed paths between the two
-   `_orig` release points, e.g.:
-   `git log --no-merges --name-only --pretty=format:"@@COMMIT@@%H@@%s" origin/release/1.X_orig..origin/release/1.Y_orig`
-   (redirect to a file under `.tmp/`, not the OS temp dir or the repo root).
-2. Write a throwaway Node script (`.tmp/*.mjs` — repo `package.json` has
-   `"type": "module"`) to parse that log: for each commit, classify it as
-   copilot-only if every changed path starts with `extensions/copilot/`,
-   otherwise core. Convert a trailing `(#NNNNN)` in the subject into
-   `(link:https://github.com/microsoft/vscode/pull/NNNNN[#NNNNN])`. Do not
-   deduplicate — identical subjects (e.g. multiple `wip`/`updates component
-   explorer` commits) are kept as repeated bullets, matching prior chapters.
-   Sort each list case-insensitively (`localeCompare` with `sensitivity:
-   'base'`).
-3. The "without copilot extension" chapter wraps the core entries in a
-   `// tag::core-entries[]` / `// end::core-entries[]` asciidoc block; the
-   "with copilot extension" chapter `include::`s that tag and appends a
-   `== GitHub Copilot Extension Changes` section with the copilot-only
-   entries.
-4. Write the two `.adoc` files directly from the Node script (plain
-   `fs.writeFileSync`, UTF-8 no BOM) rather than via PowerShell, then delete
-   the `.tmp/` scratch files once satisfied with the output.
+Use `tools/generate-changelog-chapter.mjs` to generate both chapters and
+update the index automatically — do not hand-roll a throwaway script for
+this:
+
+```powershell
+node tools/generate-changelog-chapter.mjs <OLD> <NEW>
+```
+
+e.g. `node tools/generate-changelog-chapter.mjs 1.121 1.122`. It derives the
+`origin/release/<OLD>_orig..origin/release/<NEW>_orig` range, classifies each
+non-merge commit as copilot-only if every changed path starts with
+`extensions/copilot/` (otherwise core), converts a trailing `(#NNNNN)` in the
+subject into `(link:https://github.com/microsoft/vscode/pull/NNNNN[#NNNNN])`,
+and sorts each list case-insensitively (`localeCompare` with `sensitivity:
+'base'`) without deduplicating (identical subjects like repeated `wip`
+commits are kept as repeated bullets, matching prior chapters). The "without
+copilot extension" chapter wraps the core entries in a
+`// tag::core-entries[]` / `// end::core-entries[]` asciidoc block; the "with
+copilot extension" chapter `include::`s that tag and appends a
+`== GitHub Copilot Extension Changes` section with the copilot-only entries.
+Review the generated chapters and `index.adoc` diff before committing — the
+script only appends a new `index.adoc` section if one for that version
+doesn't already exist.
 
 After committing the changelog chapters:
 

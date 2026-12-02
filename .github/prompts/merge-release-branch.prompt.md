@@ -85,9 +85,10 @@ file.
 6. Commit the merge once it compiles cleanly.
 7. Generate the `{NEW}` changelog chapter pair under
    `documents/Changelog/chapters/` (`v{NEW}-changelog-with-copilot-extension.adoc`
-   and `v{NEW}-changelog-without-copilot-extension.adoc`) using the commit-log
-   + throwaway Node script approach from the instructions file, and link both
-   from `documents/Changelog/index.adoc` (new version section goes first,
+   and `v{NEW}-changelog-without-copilot-extension.adoc`) using
+   `tools/generate-changelog-chapter.mjs {OLD} {NEW}` per the instructions
+   file, which also links both from `documents/Changelog/index.adoc` (new
+   version section goes first,
    above `{OLD}`'s). Commit this separately.
 8. Confirm with the user, then push `development` (now containing the
    `{NEW}` merge and changelog commits) to `origin`. Only after that succeeds,
