@@ -1,0 +1,64 @@
+= VS Code 1.126 Changelog (Full Upstream - includes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.126` into
+`release/1.125`, covering the complete upstream change set, split into the
+core/workbench changes (also applied to this fork) and the changes scoped to
+the `extensions/copilot` built-in extension (NOT applied to this fork - see
+link:v1.126-changelog-without-copilot-extension.adoc[the fork changelog] for
+what actually landed here). Each entry links to the originating pull request
+on https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+include::v1.126-changelog-without-copilot-extension.adoc[tag=core-entries]
+
+== GitHub Copilot Extension Changes (`extensions/copilot`, not applied to this fork)
+
+* [cherry-pick] nes: update defaults for current file budgeting (link:https://github.com/microsoft/vscode/pull/322394[#322394])
+* [cherry-pick] Update GPT-5.5 prompt instructions (link:https://github.com/microsoft/vscode/pull/322447[#322447])
+* Add idle watchdog + telemetry to Anthropic Messages streaming (#321432) (link:https://github.com/microsoft/vscode/pull/321671[#321671])
+* Add SKU to enhance GH telemetry events (link:https://github.com/microsoft/vscode/pull/321046[#321046])
+* Allow chat-lib embedders to supply the tokenizer implementation (link:https://github.com/microsoft/vscode/pull/321920[#321920])
+* Bump esbuild, @vitest/coverage-v8, tsx, vite, vite-plugin-wasm and vitest in /extensions/copilot (link:https://github.com/microsoft/vscode/pull/321235[#321235])
+* Bump hono from 4.12.23 to 4.12.25 in /extensions/copilot (link:https://github.com/microsoft/vscode/pull/321669[#321669])
+* Bump tar from 7.5.11 to 7.5.16 in /extensions/copilot (link:https://github.com/microsoft/vscode/pull/321487[#321487])
+* Bump tmp from 0.2.6 to 0.2.7 in /extensions/copilot (link:https://github.com/microsoft/vscode/pull/321443[#321443])
+* chatSessions: scope cloud agent (v2) repo task list to the current user (link:https://github.com/microsoft/vscode/pull/321706[#321706])
+* cleanup collaborators list (link:https://github.com/microsoft/vscode/pull/321369[#321369])
+* copilot: disable process.report in copilot extension (link:https://github.com/microsoft/vscode/pull/322178[#322178])
+* Detect telemetry exp setting change and switch dynamically (link:https://github.com/microsoft/vscode/pull/321652[#321652])
+* Enable persistent CoT for GPT-5.4 and GPT-5.5 (link:https://github.com/microsoft/vscode/pull/322161[#322161])
+* Fix /compact failing on streaming models (Gemini): don't force stream:false (link:https://github.com/microsoft/vscode/pull/322255[#322255])
+* Fix cost calc + context size compaction (link:https://github.com/microsoft/vscode/pull/321980[#321980])
+* fix Custom Instructions agent log title (link:https://github.com/microsoft/vscode/pull/321739[#321739])
+* Fix long line rendering for grep style output (link:https://github.com/microsoft/vscode/pull/321938[#321938])
+* Fix tool_search for GPT models; scope tool_search to deferred tools (link:https://github.com/microsoft/vscode/pull/322235[#322235])
+* fix: re-check cancellation after postToolUse hook to avoid closed-stream write (fixes #321951) (link:https://github.com/microsoft/vscode/pull/321959[#321959])
+* fix: tolerate invalid tool-call JSON in language model wrapper (fixes #322123) (link:https://github.com/microsoft/vscode/pull/322127[#322127])
+* fix: validate copilotTelemetryURL in GitHub telemetry sender (fixes #321454) (link:https://github.com/microsoft/vscode/pull/321459[#321459])
+* Gate memoryInstructions on the memory tool being enabled (link:https://github.com/microsoft/vscode/pull/322250[#322250])
+* Gemini: Fix tool-call validation for Gemini flattened argument keys (link:https://github.com/microsoft/vscode/pull/322165[#322165])
+* Harden the auth change event (link:https://github.com/microsoft/vscode/pull/321211[#321211])
+* Include telemetry level in diagnostics (link:https://github.com/microsoft/vscode/pull/321931[#321931])
+* Instrument Cloud Agent backend v1/v2 rollout behind an experiment (link:https://github.com/microsoft/vscode/pull/321818[#321818])
+* nes: add fetchResult to enhanced telemetry to disambiguate empty model response vs missing model response (link:https://github.com/microsoft/vscode/pull/321433[#321433])
+* nes: feat: migrate allowImportChanges into model configuration (link:https://github.com/microsoft/vscode/pull/321755[#321755])
+* nes: patch: implement fast yield line with cursor (link:https://github.com/microsoft/vscode/pull/321841[#321841])
+* Optimize grep output and enhance configuration (link:https://github.com/microsoft/vscode/pull/321601[#321601])
+* OTel: address monitoring UI review feedback
+* OTel: clarify dashboard capture status
+* OTel: compact dashboard capture copy
+* OTel: keep status pill in Agents Window
+* OTel: refine monitoring status copy
+* OTel: remove obsolete workspace trust metadata
+* Remove bad when clause for copilot_runVscodeCommand (link:https://github.com/microsoft/vscode/pull/321677[#321677])
+* Remove unused telemetry URLs, add note when proxySupport is not set to default (link:https://github.com/microsoft/vscode/pull/321904[#321904])
+* Revert "Add stream-stall telemetry to Anthropic Messages streaming (#321432)" (link:https://github.com/microsoft/vscode/pull/321842[#321842])
+* select correct subagent model (link:https://github.com/microsoft/vscode/pull/321061[#321061])
+* telemetry: send X-VSCode-WindowKind exp filter from Copilot Chat (link:https://github.com/microsoft/vscode/pull/321630[#321630])
+* Update model capabilities (link:https://github.com/microsoft/vscode/pull/322237[#322237])
+* Use prod endpoints for testing telemetry (link:https://github.com/microsoft/vscode/pull/322065[#322065])
