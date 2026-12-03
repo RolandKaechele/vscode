@@ -110,6 +110,8 @@ jobs:
 
       - template: ../common/install-builtin-extensions.yml@self
 
+      - template: ../common/mixin-vscode-capi.yml@self
+
       - script: npm run gulp core-ci
         env:
           GITHUB_TOKEN: "$(github-distro-mixin-password)"

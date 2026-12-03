@@ -65,7 +65,7 @@ file.
      defaulted to `false`, even if upstream flipped them to `true`
    - grep `eslint.config.js` for `pluginCopilotLocal|copilot-local|.eslintplugin`
      and `// copilot extension -` afterwards and strip anything reintroduced
-5. Have the user run `npm install`, then `npm run compile-check-ts-native`,
+5. Have the user run `npm install`, then `npm run typecheck-client`,
    then `npm run compile` themselves in a plain PowerShell terminal, rather
    than running them yourself, to confirm no dangling references remain from
    the upstream refactor or the exclusion cleanup:

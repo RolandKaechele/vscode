@@ -34,13 +34,13 @@ CLI/agent extension and its build/CI integration). When merging an upstream
 - After resolving conflicts, run `npm install` first (the merge usually bumps
   `package.json`/`package-lock.json` — new/updated dependencies like
   `@types/*` packages won't be on disk yet, causing spurious
-  `compile-check-ts-native`/`npm run compile` type errors that look like
+  `typecheck-client`/`npm run compile` type errors that look like
   code issues but are just a stale `node_modules`), then run
-  `npm run compile-check-ts-native` to confirm no dangling references remain
+  `npm run typecheck-client` to confirm no dangling references remain
   (deleted/renamed exports, missing enum members, etc.) from the upstream
   refactor.
 - Also run `npm run compile` once, since the merge can touch `build/gulpfile*.ts`
-  and `build/lib/**` directly — `compile-check-ts-native` only type-checks
+  and `build/lib/**` directly — `typecheck-client` only type-checks
   `src/`, it won't catch build-script breakage from the exclusion cleanup.
 - `git commit`-ing the merge runs the husky `pre-commit` hook
   (`npm run -s precommit`), which runs the full hygiene check (gulp

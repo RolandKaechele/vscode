@@ -117,6 +117,8 @@ steps:
     parameters:
       vscodePlatform: win32
 
+  - template: ../../common/mixin-vscode-capi.yml@self
+
   - powershell: npm run gulp core-ci
     env:
       GITHUB_TOKEN: "$(github-distro-mixin-password)"
