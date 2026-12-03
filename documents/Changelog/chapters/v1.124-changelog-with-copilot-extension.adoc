@@ -1,0 +1,75 @@
+= VS Code 1.124 Changelog (Full Upstream - includes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.124` into
+`release/1.123`, covering the complete upstream change set, split into the
+core/workbench changes (also applied to this fork) and the changes scoped to
+the `extensions/copilot` built-in extension (NOT applied to this fork - see
+link:v1.124-changelog-without-copilot-extension.adoc[the fork changelog] for
+what actually landed here). Each entry links to the originating pull request
+on https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+include::v1.124-changelog-without-copilot-extension.adoc[tag=core-entries]
+
+== GitHub Copilot Extension Changes (`extensions/copilot`, not applied to this fork)
+
+* [Cherry-pick release/1.124] Pick up current and future Claude models for tool search and prompt routing (link:https://github.com/microsoft/vscode/pull/320519[#320519])
+* [cherry-pick] Add claude-opus-4.8 to tool search model list (link:https://github.com/microsoft/vscode/pull/320490[#320490])
+* [cherry-pick] Fix web fetch tool for signed-out BYOK scenario (link:https://github.com/microsoft/vscode/pull/320364[#320364])
+* [cherry-pick] Regression: Fix execution subagent model setting being ignored (#320231) (link:https://github.com/microsoft/vscode/pull/320489[#320489])
+* Add better guards for Specialized Subagents and BG Todo Agent (link:https://github.com/microsoft/vscode/pull/319978[#319978])
+* Add context size picker for Claude Agent models (link:https://github.com/microsoft/vscode/pull/320166[#320166])
+* Add exp setting to force low reasoning effort on Gemini 3 models (link:https://github.com/microsoft/vscode/pull/319489[#319489])
+* Add inline 'Create pull request' confirmation for completed tasks without PRs (link:https://github.com/microsoft/vscode/pull/319629[#319629])
+* add tests
+* Address BYOK telemetry review feedback
+* address code review comments
+* Align NES recording bookmark with prompt-build snapshot (link:https://github.com/microsoft/vscode/pull/319879[#319879])
+* chat-lib: preserve target document URI on NES results (link:https://github.com/microsoft/vscode/pull/319317[#319317])
+* chore(deps): bump hono from 4.12.18 to 4.12.23 in /extensions/copilot (link:https://github.com/microsoft/vscode/pull/320007[#320007])
+* Chronicle: consolidate /chronicle standup into the skill workflow (link:https://github.com/microsoft/vscode/pull/320031[#320031])
+* Delete unused build definitions
+* Disable CLI sandbox (link:https://github.com/microsoft/vscode/pull/319377[#319377])
+* Disable GitHub specific subagents for extension contributed endpoint providers
+* Do not swap CLI session if session fails due to quota limit (link:https://github.com/microsoft/vscode/pull/319781[#319781])
+* don't throw unhandled excepton
+* Emit restricted image metadata for Auto router telemetry
+* feat: fix support for auto model in Copilot CLI for Chat Extension (link:https://github.com/microsoft/vscode/pull/319815[#319815])
+* Filter out agent host-owned sessions from CLI session list to avoid duplicates (link:https://github.com/microsoft/vscode/pull/320188[#320188])
+* Fix Anthropic 400 on empty-text thinking blocks (link:https://github.com/microsoft/vscode/pull/320196[#320196])
+* Fix auto mode fallback for empty model providers (link:https://github.com/microsoft/vscode/pull/316174[#316174])
+* Fix background summarization crash when there is no round to anchor the summary (#319433) (link:https://github.com/microsoft/vscode/pull/320273[#320273])
+* Fix BYOK response success turn telemetry
+* Fix duplicate Rename action in Sessions window context menu (link:https://github.com/microsoft/vscode/pull/319556[#319556])
+* Fix GithubCodeSearchService.triggerIndexing 401 auth error handling
+* Fix Responses API reasoning ID round-trip (link:https://github.com/microsoft/vscode/pull/320199[#320199])
+* fix: default tokenizer to O200K when server omits it (fixes #319618) (link:https://github.com/microsoft/vscode/pull/319620[#319620])
+* fix: guard resolveAutoModeEndpoint against empty endpoints (fixes #319004) (link:https://github.com/microsoft/vscode/pull/319013[#319013])
+* fix: prevent unhandled promise rejection from CopilotCLIQuotaExceededError (fixes #319622) (link:https://github.com/microsoft/vscode/pull/319625[#319625])
+* Gate subagents for BYOK endpoints and require gemini-3-flash for execution subagent (link:https://github.com/microsoft/vscode/pull/319467[#319467])
+* Insert paragraph separator between Copilot CLI assistant messages (link:https://github.com/microsoft/vscode/pull/319727[#319727])
+* Memoize getFirstNonCopilotModel in scenario automation endpoint provider (link:https://github.com/microsoft/vscode/pull/319638[#319638])
+* nes-datagen: stream multi-GB inputs/outputs and switch output to JSON Lines (link:https://github.com/microsoft/vscode/pull/320089[#320089])
+* NES: add global-budget cascade specification (link:https://github.com/microsoft/vscode/pull/319708[#319708])
+* NES: donate leftover above-cursor budget to below-cursor in paged clipping (link:https://github.com/microsoft/vscode/pull/319998[#319998])
+* NES: more detailed speculation prediction for patch-based prompts (link:https://github.com/microsoft/vscode/pull/320107[#320107])
+* otel: drop legacy reasoning_tokens key; emit semconv-aligned only
+* otel: emit reasoning_tokens on invoke_agent root span for foreground agent
+* Potential fix for pull request finding
+* Potential fix for pull request finding
+* Prompt update to internal model. (link:https://github.com/microsoft/vscode/pull/320327[#320327])
+* remove caching
+* Revert " Switch from Copilot Proxy to CAPI" (link:https://github.com/microsoft/vscode/pull/320208[#320208])
+* Send repoInfo telemetry for each repo in multi-repo workspaces (link:https://github.com/microsoft/vscode/pull/320054[#320054])
+* Short-circuit getAllChatEndpoints lookup for execution subagent (link:https://github.com/microsoft/vscode/pull/319474[#319474])
+* Suport CLI context size picking (link:https://github.com/microsoft/vscode/pull/319628[#319628])
+* Suppress GitHubLoginFailed from unhandled-error telemetry (link:https://github.com/microsoft/vscode/pull/319464[#319464])
+* switch from copilot-proxy to capi
+* test: reduce flakiness in Copilot Chat sanity tests (link:https://github.com/microsoft/vscode/pull/319695[#319695])
+* Try adopting native sanitizer instead of dompurify
+* Update GitHub Copilot CLI to version 1.0.56 (link:https://github.com/microsoft/vscode/pull/319076[#319076])
