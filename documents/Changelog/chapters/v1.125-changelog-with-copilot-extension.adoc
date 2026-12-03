@@ -1,0 +1,89 @@
+= VS Code 1.125 Changelog (Full Upstream - includes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.125` into
+`release/1.124`, covering the complete upstream change set, split into the
+core/workbench changes (also applied to this fork) and the changes scoped to
+the `extensions/copilot` built-in extension (NOT applied to this fork - see
+link:v1.125-changelog-without-copilot-extension.adoc[the fork changelog] for
+what actually landed here). Each entry links to the originating pull request
+on https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+include::v1.125-changelog-without-copilot-extension.adoc[tag=core-entries]
+
+== GitHub Copilot Extension Changes (`extensions/copilot`, not applied to this fork)
+
+* Add claude-opus-4.8 to tool search model list (link:https://github.com/microsoft/vscode/pull/320473[#320473])
+* add tests
+* add tests
+* address code review comments
+* address pr comment
+* address PR comments and rename files
+* Agent debug logs: write to global storage when no workspace is open (link:https://github.com/microsoft/vscode/pull/320855[#320855])
+* Apply suggestions from code review
+* Bump @grpc/grpc-js from 1.14.3 to 1.14.4 in /extensions/copilot (link:https://github.com/microsoft/vscode/pull/320960[#320960])
+* Bump shell-quote from 1.8.1 to 1.8.4 in /extensions/copilot (link:https://github.com/microsoft/vscode/pull/320602[#320602])
+* Bump shell-quote from 1.8.1 to 1.8.4 in /extensions/copilot/chat-lib (link:https://github.com/microsoft/vscode/pull/321068[#321068])
+* Bump vitest from 3.2.4 to 3.2.6 in /extensions/copilot/chat-lib (link:https://github.com/microsoft/vscode/pull/320449[#320449])
+* chat-lib release: add `auto` option to pick version from copilot's package.json (link:https://github.com/microsoft/vscode/pull/319696[#319696])
+* chat: custom trajectory compaction model (link:https://github.com/microsoft/vscode/pull/316114[#316114])
+* copilot: don't show quota dialog for automatic rename suggestions (link:https://github.com/microsoft/vscode/pull/320775[#320775])
+* copilot: log setup errors to stdout for Windows CI visibility (link:https://github.com/microsoft/vscode/pull/321217[#321217])
+* Disable background todo agent for experimental models temporarily
+* Emit gen_ai streaming OTel signals for chat responses
+* Enable gemini-3.5-flash prompt update exp (link:https://github.com/microsoft/vscode/pull/321231[#321231])
+* Enable persistent CoT for hidden models (link:https://github.com/microsoft/vscode/pull/320333[#320333])
+* Fix Chronicle cloud search timeouts with 7-day default window (link:https://github.com/microsoft/vscode/pull/318620[#318620])
+* Fix Chronicle session store corruption on remote (SSH/network FS) workspaces (link:https://github.com/microsoft/vscode/pull/320671[#320671])
+* fix code review errors
+* Fix exit code 0 hook rendering for pretooluse (link:https://github.com/microsoft/vscode/pull/320520[#320520])
+* fix indent
+* Fix missing CLI session tool calls and agent response in agent debug logs (link:https://github.com/microsoft/vscode/pull/321024[#321024])
+* Fix Plan agent reporting mode "custom" instead of "plan" in telemetry (link:https://github.com/microsoft/vscode/pull/320983[#320983])
+* fix tests
+* fix tests
+* fix tests
+* fix typescript error
+* fix unit tests
+* fix unit tests
+* Fix web fetch tool for signed-out BYOK scenario (link:https://github.com/microsoft/vscode/pull/320349[#320349])
+* fix: guard postToolUse hook against closed response stream (fixes #319003) (link:https://github.com/microsoft/vscode/pull/319011[#319011])
+* fix: handle network errors in computePreferredOrganizationName (fixes #319001) (link:https://github.com/microsoft/vscode/pull/319009[#319009])
+* improve prompt
+* nes-datagen: add cursor-jump (NCLP) sample task (link:https://github.com/microsoft/vscode/pull/320113[#320113])
+* nes: send periodic enhanced telemetry with overlapping recording windows (link:https://github.com/microsoft/vscode/pull/319595[#319595])
+* nes: update max imperfect length value (link:https://github.com/microsoft/vscode/pull/320966[#320966])
+* Override getReport with a function returning undefined (link:https://github.com/microsoft/vscode/pull/322036[#322036])
+* Pick up current and future Claude models for tool search and prompt routing (link:https://github.com/microsoft/vscode/pull/320513[#320513])
+* Potential fix for pull request finding
+* Potential fix for pull request finding
+* Potential fix for pull request finding
+* Potential fix for pull request finding
+* readd index
+* Reasoning effort level clean up (link:https://github.com/microsoft/vscode/pull/320903[#320903])
+* Regression: Fix execution subagent model setting being ignored (#320231) (link:https://github.com/microsoft/vscode/pull/320479[#320479])
+* remove caching
+* Remove chat.advanced.inlineEdits.eagerBackupRequest setting (link:https://github.com/microsoft/vscode/pull/320792[#320792])
+* remove old tests
+* Remove references to vscode-chat-issues and vscode-chat-release from chat feedback reporting (link:https://github.com/microsoft/vscode/pull/321076[#321076])
+* rename test files
+* retrigger test run
+* retrigger tests
+* Revert "Add context size picker for Claude Agent models" (link:https://github.com/microsoft/vscode/pull/320614[#320614])
+* Revert "Disable background todo agent for experimental models"
+* Revert "Revert "Disable background todo agent for experimental models""
+* some simplifications
+* Support dynamic auto tooltip (link:https://github.com/microsoft/vscode/pull/320800[#320800])
+* switch from copilot-proxy to capi
+* Update /create-hook (link:https://github.com/microsoft/vscode/pull/320508[#320508])
+* Update messages API and tests (link:https://github.com/microsoft/vscode/pull/320910[#320910])
+* Update tool calling prompts and tests (link:https://github.com/microsoft/vscode/pull/320906[#320906])
+* use differnt api
+* use disposables
+* Use first-chunk timing for gen_ai time_to_first_chunk signals
+* Works pretty good
