@@ -248,5 +248,6 @@
 		"kisstkondoros.vscode-gutter-preview",
 		"tomoki1207.pdf",
 		"vscodevim.vim"
-	]
+	],
+	"voiceWsUrl": "wss://falcon-caas.mai.microsoft.com/voice-code/api/v1/realtime/voice"
 }

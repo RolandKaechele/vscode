@@ -113,6 +113,10 @@ steps:
 
   - template: ../../common/install-builtin-extensions.yml@self
 
+  - template: ../../common/agent-sdk-produce.yml@self
+    parameters:
+      vscodePlatform: win32
+
   - powershell: npm run gulp core-ci
     env:
       GITHUB_TOKEN: "$(github-distro-mixin-password)"

@@ -172,6 +172,11 @@ steps:
 
   - template: ../../common/install-builtin-extensions.yml@self
 
+  - ${{ if ne(parameters.VSCODE_ARCH, 'armhf') }}:
+    - template: ../../common/agent-sdk-produce.yml@self
+      parameters:
+        vscodePlatform: linux
+
   - script: npm run gulp core-ci
     env:
       GITHUB_TOKEN: "$(github-distro-mixin-password)"
