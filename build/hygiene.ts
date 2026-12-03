@@ -237,7 +237,7 @@ function createGitIndexVinyls(paths: string[]): Promise<VinylFile[]> {
 				}
 
 				cp.exec(
-					process.platform === 'win32' ? `git show :${relativePath}` : `git show ':${relativePath}'`,
+					process.platform === 'win32' ? `git show ":${relativePath}"` : `git show ':${relativePath}'`,
 					{ maxBuffer: Math.max(stat.size * 2, 1024 * 1024), encoding: 'buffer' },
 					(err, out) => {
 						if (err) {
