@@ -1,0 +1,57 @@
+= VS Code 1.129 Changelog (Full Upstream - includes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.129` into
+`release/1.128`, covering the complete upstream change set, split into the
+core/workbench changes (also applied to this fork) and the changes scoped to
+the `extensions/copilot` built-in extension (NOT applied to this fork - see
+link:v1.129-changelog-without-copilot-extension.adoc[the fork changelog] for
+what actually landed here). Each entry links to the originating pull request
+on https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+include::v1.129-changelog-without-copilot-extension.adoc[tag=core-entries]
+
+== GitHub Copilot Extension Changes (`extensions/copilot`, not applied to this fork)
+
+* [cherry-pick] [release/1.128] Update GPT-5.6 model family detection (link:https://github.com/microsoft/vscode/pull/324663[#324663])
+* [cherry-pick] Preserve model attribution for cached inline edits (link:https://github.com/microsoft/vscode/pull/325718[#325718])
+* Add Claude Sonnet 5 and Opus 4.8 prompt configurations (link:https://github.com/microsoft/vscode/pull/324866[#324866])
+* Add defaultMaxResults parameter to FindTextInFilesTool options (link:https://github.com/microsoft/vscode/pull/324733[#324733])
+* Add eligibility guard for final background todo pass (link:https://github.com/microsoft/vscode/pull/325007[#325007])
+* Add support for grok 4.5 (link:https://github.com/microsoft/vscode/pull/325047[#325047])
+* Add unit tests for PromptCategorizerService to handle BYOK and non-BYOK endpoints
+* Address PR review: clamp token limits and require input/context window
+* Agent Host changes for agents/add-explicit-message-item-type
+* contextWindow for BYOK models
+* feat: update Kimi family model capabilities to  match BYOK models
+* fix comment
+* Fix inline suggestion false negatives via canonical cursor-edit rebasing (link:https://github.com/microsoft/vscode/pull/325278[#325278])
+* Fix windowed token cache eviction (link:https://github.com/microsoft/vscode/pull/325275[#325275])
+* fix: forward reasoning effort on the BYOK Messages API path
+* fix: handle failed terminal quick fix model request to avoid unhandled rejection (fixes #323149) (link:https://github.com/microsoft/vscode/pull/323154[#323154])
+* fix: truncate Claude session customTitle label to bound RPC payload (fixes #322754) (link:https://github.com/microsoft/vscode/pull/325347[#325347])
+* Improve Copilot Cloud Sessions error handling and messaging (link:https://github.com/microsoft/vscode/pull/325196[#325196])
+* Include editor headers in proxy models request (link:https://github.com/microsoft/vscode/pull/324928[#324928])
+* Include request UUID in completion feedback (fix empty telemetry section) (link:https://github.com/microsoft/vscode/pull/324595[#324595])
+* Make localIndex ON by default (link:https://github.com/microsoft/vscode/pull/324651[#324651])
+* NES: add suggestionLineDistanceToCursor to provideInlineEdit telemetry
+* nes: dedupe NextEditProvider streamed-edit handling into shared helper (link:https://github.com/microsoft/vscode/pull/324451[#324451])
+* NES: Omit line numbers from language context
+* NES: report per-section token counts in telemetry and log context (link:https://github.com/microsoft/vscode/pull/324717[#324717])
+* NES: Verify neighbor file line numbering
+* NES: yield additive cursor-line edit first for multi-line patches (link:https://github.com/microsoft/vscode/pull/324904[#324904])
+* Only show completion feedback command for paid users (link:https://github.com/microsoft/vscode/pull/324469[#324469])
+* otel: address PR review feedback on session-id correlation
+* otel: correlate child spans with session id
+* otel: document + test session-id span correlation
+* otel: inject gen_ai.conversation.id on CLI SDK-native spans via bridge
+* Potential fix for pull request finding
+* Replace hard coded values with dynamic methods (link:https://github.com/microsoft/vscode/pull/324709[#324709])
+* Respect per-language `github.copilot.enable` for NES (link:https://github.com/microsoft/vscode/pull/325098[#325098])
+* Skip prompt categorization for BYOK models in PromptCategorizerService
+* support top provider context length in open router
