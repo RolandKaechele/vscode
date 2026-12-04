@@ -433,6 +433,7 @@ async function getOrCreateProviderForMcpResource(
 	dynamicAuthenticationProviderStorageService: IDynamicAuthenticationProviderStorageService | undefined,
 	logService: ILogService,
 	logPrefix: string,
+	allowCreation: boolean,
 	authorizationServerMetadataFetcher: typeof fetchAuthorizationServerMetadata,
 ): Promise<string | undefined> {
 	const resourceUri = URI.parse(protectedResource.resource);
