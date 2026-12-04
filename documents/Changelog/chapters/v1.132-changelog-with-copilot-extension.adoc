@@ -1,0 +1,49 @@
+= VS Code 1.132 Changelog (Full Upstream - includes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.132` into
+`release/1.131`, covering the complete upstream change set, split into the
+core/workbench changes (also applied to this fork) and the changes scoped to
+the `extensions/copilot` built-in extension (NOT applied to this fork - see
+link:v1.132-changelog-without-copilot-extension.adoc[the fork changelog] for
+what actually landed here). Each entry links to the originating pull request
+on https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+include::v1.132-changelog-without-copilot-extension.adoc[tag=core-entries]
+
+== GitHub Copilot Extension Changes (`extensions/copilot`, not applied to this fork)
+
+* [cherry-pick] Add Kimi K3 biosecurity policy for Copilot Chat recovery (link:https://github.com/microsoft/vscode/pull/328213[#328213])
+* [cherry-pick] Fix Kimi K3 release model handling (link:https://github.com/microsoft/vscode/pull/327786[#327786])
+* Agent Host changes for agents/fix-banner-notification-agents-window
+* chat: normalize Kimi BYOK tool call IDs (link:https://github.com/microsoft/vscode/pull/327877[#327877])
+* Coalesce content exclusion fetches to stop exhausting the GitHub API rate limit (link:https://github.com/microsoft/vscode/pull/328268[#328268])
+* Copilot Chat - do not set up repository watcher when agent host is enabled (link:https://github.com/microsoft/vscode/pull/327795[#327795])
+* copilot: fix Gemini BYOK tool schemas with nullable type arrays
+* copilot: preserve Gemini BYOK tool fidelity
+* copilot: stop monitoring sessions when editor CLI is hidden (link:https://github.com/microsoft/vscode/pull/327924[#327924])
+* Don't replay a signed thinking block onto rounds that never had one (link:https://github.com/microsoft/vscode/pull/327740[#327740])
+* Don't splice signed thinking blocks from different responses when merging assistant messages (link:https://github.com/microsoft/vscode/pull/328157[#328157])
+* Fix acceptEdits workspace boundary bypass (MSRC 115876) (link:https://github.com/microsoft/vscode/pull/84[#84])
+* Fix chat image attachments silently dropped when signed out of GitHub (link:https://github.com/microsoft/vscode/pull/323856[#323856])
+* Fix Copilot CLI session monitor startup race (link:https://github.com/microsoft/vscode/pull/327752[#327752])
+* Fix tool embeddings test constructor
+* Keep fallback tool groups within request limits
+* Kimi: reduce tool calls / requests per turn (prompt-only, Kimi-gated) (link:https://github.com/microsoft/vscode/pull/326957[#326957])
+* Log organization resource cache creation failures (link:https://github.com/microsoft/vscode/pull/326958[#326958])
+* Merge pull request #328503 from vikramnitin9/vikram/exec_sub_remove_gemini_gating
+* nes: fix: share in-flight speculative requests across concurrent calls (link:https://github.com/microsoft/vscode/pull/327922[#327922])
+* nes: generate samples from workspace recordings (link:https://github.com/microsoft/vscode/pull/328095[#328095])
+* nes: preserve ghost-text state for speculative reuse (link:https://github.com/microsoft/vscode/pull/328406[#328406])
+* Prefer semantic search in agent mode (link:https://github.com/microsoft/vscode/pull/328663[#328663])
+* Preserve inbound Anthropic PDF documents (link:https://github.com/microsoft/vscode/pull/325833[#325833])
+* Revert "[cherry-pick] Add Kimi K3 biosecurity policy for Copilot Chat recovery" (link:https://github.com/microsoft/vscode/pull/328260[#328260])
+* Set default NES aggressiveness to medium (link:https://github.com/microsoft/vscode/pull/327049[#327049])
+* Set Responses API prompt cache mode (link:https://github.com/microsoft/vscode/pull/327960[#327960])
+* Updating function call output to include content property for attaching cache breakpoint marker, (link:https://github.com/microsoft/vscode/pull/328521[#328521])
+* xtab: clamp tagged patch range to document (link:https://github.com/microsoft/vscode/pull/328090[#328090])
