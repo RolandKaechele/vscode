@@ -1,0 +1,55 @@
+= VS Code 1.127 Changelog (Full Upstream - includes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.127` into
+`release/1.126`, covering the complete upstream change set, split into the
+core/workbench changes (also applied to this fork) and the changes scoped to
+the `extensions/copilot` built-in extension (NOT applied to this fork - see
+link:v1.127-changelog-without-copilot-extension.adoc[the fork changelog] for
+what actually landed here). Each entry links to the originating pull request
+on https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+include::v1.127-changelog-without-copilot-extension.adoc[tag=core-entries]
+
+== GitHub Copilot Extension Changes (`extensions/copilot`, not applied to this fork)
+
+* [cherry-pick] Add Kimi Prompt
+* [cherry-pick] Disable semantic_search on BYOK/custom endpoints (link:https://github.com/microsoft/vscode/pull/323610[#323610])
+* [cherry-pick] Rename capi-oauth secret (link:https://github.com/microsoft/vscode/pull/323669[#323669])
+* Add Adhoc Request Sender Mode with Tag Highlighting (link:https://github.com/microsoft/vscode/pull/323100[#323100])
+* Add config to split xtab diff patches via per-patch diff (link:https://github.com/microsoft/vscode/pull/322438[#322438])
+* Add inline chat OTel invocation span
+* Address Copilot review feedback on inline chat OTel span
+* docs: add enterprise OTel managed-settings policy plan
+* docs: add OTel managed-settings sprint plan with completion notes
+* docs: note policyReference type-match constraint and structured-encode location
+* docs: record serviceName/resourceAttributes/headers delivery in sprint
+* docs: remove internal OTel managed-settings planning notes
+* docs: revise OTel managed-settings sprint plan for headers/resourceAttributes/serviceName
+* docs: update OTel managed-settings plan/sprint for protocol parity
+* External ingest: harden finalize against 412 phase mismatch (link:https://github.com/microsoft/vscode/pull/322254[#322254])
+* feat: apply enterprise OTel policy precedence in copilot-chat extension
+* feat: honor managed OTLP protobuf wire protocol in copilot-chat extension
+* Fix pre-existing TypeScript errors blocking CI
+* fix: align agentOTelEnv test config with widened otlpProtocol type
+* fix: drop diagnostics with missing range at the language diagnostics boundary (fixes #323148) (link:https://github.com/microsoft/vscode/pull/323153[#323153])
+* fix: register otel protocol/serviceName/resourceAttributes/headers config keys to match package.json
+* inline edit: remove noisy outcome transition console warning (link:https://github.com/microsoft/vscode/pull/322560[#322560])
+* NES: cache cross-file suggestions under the active document (link:https://github.com/microsoft/vscode/pull/323150[#323150])
+* nes: track originating model patch for streamed edits (link:https://github.com/microsoft/vscode/pull/322573[#322573])
+* nes: update defaults for current file budgeting (link:https://github.com/microsoft/vscode/pull/322382[#322382])
+* Readd legacy support for cloud model picker prices (link:https://github.com/microsoft/vscode/pull/322011[#322011])
+* Reduce brittleness in inline chat OTel tests
+* Rename "GitHub Copilot Chat" extension to "GitHub Copilot" (link:https://github.com/microsoft/vscode/pull/322683[#322683])
+* Show only cloud coding agent tasks in cloud sessions list (v2) (link:https://github.com/microsoft/vscode/pull/323195[#323195])
+* Skip for now the sanity checks (link:https://github.com/microsoft/vscode/pull/323684[#323684])
+* Support Responses API in Azure BYOK (link:https://github.com/microsoft/vscode/pull/322845[#322845])
+* test: cover enterprise OTel policy precedence in resolveOTelConfig
+* Update gemini3 prompt and tool call flags (link:https://github.com/microsoft/vscode/pull/323364[#323364])
+* Update GPT-5.5 prompt instructions (link:https://github.com/microsoft/vscode/pull/322443[#322443])
+* Validate predicted line for cross-file cursor jumps in NES (link:https://github.com/microsoft/vscode/pull/322437[#322437])
