@@ -13,21 +13,24 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { Codicon } from '../../../../../base/common/codicons.js';
 import { ThemeIcon } from '../../../../../base/common/themables.js';
 import { isIMenuItem, MenuId, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
+import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
 import { MainEditorAreaVisibleContext } from '../../../../../workbench/common/contextkeys.js';
 import { StorageScope, WillSaveStateReason } from '../../../../../platform/storage/common/storage.js';
 import { Parts } from '../../../../../workbench/services/layout/browser/layoutService.js';
 import { ViewContainerLocation } from '../../../../../workbench/common/views.js';
 import { ISessionFileChange, SessionStatus } from '../../../../services/sessions/common/session.js';
-import { SinglePaneDetailChangesOrFilesActiveContext } from '../../../../common/contextkeys.js';
+import { SinglePaneChangesTabMissingContext, HasDockedDetailsContext, SinglePaneFilesTabMissingContext } from '../../../../common/contextkeys.js';
 import { BrowserEditorInput } from '../../../../../workbench/contrib/browserView/common/browserEditorInput.js';
 import { FileEditorInput } from '../../../../../workbench/contrib/files/browser/editors/fileEditorInput.js';
 import { EmptyFileEditorInput } from '../../../editor/browser/emptyFileEditorInput.js';
 import { EditorInput } from '../../../../../workbench/common/editor/editorInput.js';
-import { IEditorWillOpenEvent } from '../../../../../workbench/common/editor.js';
+import { IEditorWillOpenEvent, isResourceEditorInput } from '../../../../../workbench/common/editor.js';
 import { LayoutController } from '../../browser/desktopSessionLayoutController.js';
-import { SinglePaneDesktopSessionLayoutController, TOGGLE_DETAILS_COMMAND_ID } from '../../browser/singlePaneDesktopSessionLayoutController.js';
+import { SinglePaneLayoutController, TOGGLE_DETAILS_COMMAND_ID } from '../../browser/singlePaneLayoutController.js';
 import { CHANGES_VIEW_CONTAINER_ID, CHANGES_VIEW_ID } from '../../../changes/common/changes.js';
+import '../../../changes/browser/changesActions.js';
 import { SESSIONS_FILES_CONTAINER_ID } from '../../../files/browser/files.contribution.js';
+import { NewChangesTabAction, NewFileTabAction } from '../../../editor/browser/addTabActions.js';
 import { createTestHarness, ICreateOptions, ITestLayoutHarness, makeChange, makeSession, TestStubEditorInput } from './layoutControllerTestUtils.js';
 
 suite('LayoutController (desktop)', () => {
@@ -47,10 +50,13 @@ suite('LayoutController (desktop)', () => {
 		}
 	}
 
-	class TestSinglePaneController extends SinglePaneDesktopSessionLayoutController {
+	class TestSinglePaneController extends SinglePaneLayoutController {
 		/** Runs `work` while a session-switch layout restore is held (see `_withSessionLayoutRestore`). */
 		runWithRestore(work: () => void | Promise<unknown>): void {
 			this._withSessionLayoutRestore(work);
+		}
+		getViewState(sessionResource: URI) {
+			return this._viewStateBySession.get(sessionResource);
 		}
 		getEditorPartHidden(sessionResource: URI): boolean | undefined {
 			return this._editorPartHiddenBySession.get(sessionResource);
@@ -65,6 +71,13 @@ suite('LayoutController (desktop)', () => {
 	function createSinglePaneController(options: ICreateOptions = {}): TestSinglePaneController {
 		harness = createTestHarness(store, options);
 		return store.add(harness.instaService.createInstance(TestSinglePaneController));
+	}
+
+	/** A stub real file editor whose resource lives under the session's `/repo` workspace folder. */
+	function makeWorkspaceFileEditor(path: string = '/repo/package.json'): FileEditorInput {
+		const fileEditor = Object.create(FileEditorInput.prototype) as FileEditorInput;
+		Object.defineProperty(fileEditor, 'resource', { value: URI.file(path) });
+		return fileEditor;
 	}
 
 	teardown(() => store.clear());
@@ -274,20 +287,20 @@ suite('LayoutController (desktop)', () => {
 	test('[single-pane] restores the detail panel after a browser tab hides it', async () => {
 		createSinglePaneController({ activateAux: true });
 		await timeout(0);
-		const isChangesOrFilesActive = () => harness.contextKeyService.getContextKeyValue(SinglePaneDetailChangesOrFilesActiveContext.key);
+		const hasDockedDetails = () => harness.contextKeyService.getContextKeyValue(HasDockedDetailsContext.key);
 
-		assert.strictEqual(isChangesOrFilesActive(), false, 'hidden target should clear the editor chevron context');
+		assert.strictEqual(hasDockedDetails(), false, 'hidden target should clear the editor chevron context');
 
 		const session = makeSession(URI.parse('session:1'));
 		harness.activeSessionObs.set(session, undefined);
-		assert.strictEqual(isChangesOrFilesActive(), true, 'changes target should enable the editor chevron context');
+		assert.strictEqual(hasDockedDetails(), true, 'changes target should enable the editor chevron context');
 
 		const browserEditor = Object.create(BrowserEditorInput.prototype) as BrowserEditorInput;
 		Object.defineProperty(browserEditor, 'resource', { value: URI.parse('browser://test') });
 
 		harness.activeEditorInput = browserEditor;
 		harness.onDidActiveEditorChange.fire();
-		assert.strictEqual(isChangesOrFilesActive(), false, 'browser target should clear the editor chevron context');
+		assert.strictEqual(hasDockedDetails(), false, 'browser target should clear the editor chevron context');
 		await timeout(0);
 
 		assert.ok(
@@ -299,7 +312,7 @@ suite('LayoutController (desktop)', () => {
 		harness.openedViewContainers = [];
 		harness.activeEditorInput = store.add(new EmptyFileEditorInput());
 		harness.onDidActiveEditorChange.fire();
-		assert.strictEqual(isChangesOrFilesActive(), true, 'files target should enable the editor chevron context');
+		assert.strictEqual(hasDockedDetails(), true, 'files target should enable the editor chevron context');
 		await timeout(0);
 
 		assert.ok(
@@ -310,17 +323,23 @@ suite('LayoutController (desktop)', () => {
 			harness.openedViewContainers.includes(SESSIONS_FILES_CONTAINER_ID),
 			'file tabs should reopen the Files container after browser hides it'
 		);
+
+		// A search tab (any non-changes/non-file editor) has no detail panel, so
+		// the chevron context must clear just like the browser tab does.
+		harness.activeEditorInput = store.add(new TestStubEditorInput(URI.parse('search-editor://test')));
+		harness.onDidActiveEditorChange.fire();
+		assert.strictEqual(hasDockedDetails(), false, 'search target should clear the editor chevron context');
 	});
 
 	test('[single-pane] hides the detail panel when the main editor part is empty and keeps it closed on tab open', async () => {
 		createSinglePaneController({ activateAux: true });
 		await timeout(0);
-		const isChangesOrFilesActive = () => harness.contextKeyService.getContextKeyValue(SinglePaneDetailChangesOrFilesActiveContext.key);
+		const hasDockedDetails = () => harness.contextKeyService.getContextKeyValue(HasDockedDetailsContext.key);
 
 		const session = makeSession(URI.parse('session:1'));
 		harness.activeSessionObs.set(session, undefined);
 		await timeout(0);
-		assert.strictEqual(isChangesOrFilesActive(), true, 'non-empty no-active-editor fallback should keep contextual detail active');
+		assert.strictEqual(hasDockedDetails(), true, 'non-empty no-active-editor fallback should keep contextual detail active');
 
 		harness.setPartHiddenCalls = [];
 		harness.partVisibility.set(Parts.AUXILIARYBAR_PART, true);
@@ -331,29 +350,29 @@ suite('LayoutController (desktop)', () => {
 		await timeout(0);
 
 		assert.deepStrictEqual({
-			isChangesOrFilesActive: isChangesOrFilesActive(),
+			hasDockedDetails: hasDockedDetails(),
 			hiddenCalls: harness.setPartHiddenCalls.filter(c => c.part === Parts.AUXILIARYBAR_PART && c.hidden === true).length,
 		}, {
-			isChangesOrFilesActive: false,
+			hasDockedDetails: false,
 			hiddenCalls: 1,
 		});
 
-		// A tab re-opens: the context key flips back on, but the detail is NOT
-		// force-revealed (a created session defaults to the editor with the detail closed).
+		// A real file tab re-opens: the context key flips back on, but the detail is
+		// NOT force-revealed (a created session defaults to the editor with the detail closed).
 		harness.setPartHiddenCalls = [];
 		harness.openedViewContainers = [];
 		harness.editorGroupsHaveContent = true;
-		harness.activeEditorInput = store.add(new EmptyFileEditorInput());
+		harness.activeEditorInput = makeWorkspaceFileEditor();
 		harness.onDidEditorsChange.fire();
 		harness.onDidActiveEditorChange.fire();
 		await timeout(0);
 
 		assert.deepStrictEqual({
-			isChangesOrFilesActive: isChangesOrFilesActive(),
+			hasDockedDetails: hasDockedDetails(),
 			reveals: harness.setPartHiddenCalls.filter(c => c.part === Parts.AUXILIARYBAR_PART && c.hidden === false).length,
 			openedFiles: harness.openedViewContainers.includes(SESSIONS_FILES_CONTAINER_ID),
 		}, {
-			isChangesOrFilesActive: true,
+			hasDockedDetails: true,
 			reveals: 0,
 			openedFiles: false,
 		});
@@ -400,7 +419,7 @@ suite('LayoutController (desktop)', () => {
 		// A file tab becomes active: the detail must stay closed (no force-reveal).
 		harness.setPartHiddenCalls = [];
 		harness.openedViewContainers = [];
-		harness.activeEditorInput = store.add(new EmptyFileEditorInput());
+		harness.activeEditorInput = makeWorkspaceFileEditor();
 		harness.onDidActiveEditorChange.fire();
 		await timeout(0);
 
@@ -411,6 +430,65 @@ suite('LayoutController (desktop)', () => {
 			reveals: 0,
 			openedFiles: false,
 		});
+	});
+
+	test('[single-pane] reveals the Files detail when the empty Files placeholder becomes active', async () => {
+		const controller = createSinglePaneController({ activateAux: true });
+		await timeout(0);
+
+		const session = makeSession(URI.parse('session:1'));
+		harness.activeSessionObs.set(session, undefined);
+		await timeout(0);
+
+		// Detail closed (the created-session default) with the editor visible.
+		harness.partVisibility.set(Parts.AUXILIARYBAR_PART, false);
+		harness.onDidChangePartVisibility.fire({ partId: Parts.AUXILIARYBAR_PART, visible: false });
+		harness.partVisibility.set(Parts.EDITOR_PART, true);
+		await timeout(0);
+
+		// The user opens the Files placeholder (it becomes the active editor): the
+		// Files detail is revealed and the Files container is opened.
+		harness.setPartHiddenCalls = [];
+		harness.openedViewContainers = [];
+		harness.activeEditorInput = store.add(new EmptyFileEditorInput());
+		harness.onDidActiveEditorChange.fire();
+		await timeout(0);
+
+		assert.deepStrictEqual({
+			reveals: harness.setPartHiddenCalls.filter(c => c.part === Parts.AUXILIARYBAR_PART && c.hidden === false).length > 0,
+			openedFiles: harness.openedViewContainers.includes(SESSIONS_FILES_CONTAINER_ID),
+		}, {
+			reveals: true,
+			openedFiles: true,
+		});
+
+		// The user hides the detail: it must NOT be re-revealed while the
+		// placeholder stays active (the reveal is keyed on the active-editor change).
+		harness.setPartHiddenCalls = [];
+		harness.partVisibility.set(Parts.AUXILIARYBAR_PART, false);
+		harness.onDidChangePartVisibility.fire({ partId: Parts.AUXILIARYBAR_PART, visible: false });
+		await timeout(0);
+
+		assert.strictEqual(
+			harness.setPartHiddenCalls.filter(c => c.part === Parts.AUXILIARYBAR_PART && c.hidden === false).length,
+			0,
+			'hiding the detail while the placeholder is active must stick');
+
+		// A session-switch restore that makes the placeholder active must not reveal.
+		let releaseRestore!: () => void;
+		const restoreGate = new Promise<void>(resolve => { releaseRestore = resolve; });
+		controller.runWithRestore(() => restoreGate);
+		harness.setPartHiddenCalls = [];
+		harness.activeEditorInput = store.add(new EmptyFileEditorInput());
+		harness.onDidActiveEditorChange.fire();
+		releaseRestore();
+		await restoreGate;
+		await timeout(0);
+
+		assert.strictEqual(
+			harness.setPartHiddenCalls.filter(c => c.part === Parts.AUXILIARYBAR_PART && c.hidden === false).length,
+			0,
+			'a restore-driven placeholder activation must not reveal the detail');
 	});
 
 	test('[per-session detail] does not force-reveal the detail on editor activation, during or after a restore', async () => {
@@ -427,7 +505,7 @@ suite('LayoutController (desktop)', () => {
 		harness.partVisibility.set(Parts.EDITOR_PART, true);
 		await timeout(0);
 
-		// Hold a session-switch restore open. The restore makes the Files editor
+		// Hold a session-switch restore open. The restore makes a file editor
 		// active; that editor change must NOT reveal the detail.
 		let releaseRestore!: () => void;
 		const restoreGate = new Promise<void>(resolve => { releaseRestore = resolve; });
@@ -435,7 +513,7 @@ suite('LayoutController (desktop)', () => {
 
 		harness.setPartHiddenCalls = [];
 		harness.openedViewContainers = [];
-		harness.activeEditorInput = store.add(new EmptyFileEditorInput());
+		harness.activeEditorInput = makeWorkspaceFileEditor();
 		harness.onDidActiveEditorChange.fire();
 		await timeout(0);
 
@@ -451,7 +529,7 @@ suite('LayoutController (desktop)', () => {
 		await timeout(0);
 
 		harness.setPartHiddenCalls = [];
-		harness.activeEditorInput = store.add(new EmptyFileEditorInput());
+		harness.activeEditorInput = makeWorkspaceFileEditor();
 		harness.onDidActiveEditorChange.fire();
 		await timeout(0);
 
@@ -533,6 +611,70 @@ suite('LayoutController (desktop)', () => {
 		}, {
 			aux: false,
 			editor: false,
+		});
+	});
+
+	test('[per-session detail] restores detail visibility on session switch despite a stale queued detail sync', async () => {
+		createSinglePaneController({ activateAux: true, revealAuxiliaryBarOnOpen: true, workspaceFolders: [{ uri: URI.file('/repo') }] });
+		await timeout(0);
+		const sessionA = makeSession(URI.parse('session:a'));
+		const sessionB = makeSession(URI.parse('session:b'));
+
+		harness.activeSessionObs.set(sessionA, undefined);
+		harness.visibleSessionsObs.set([sessionA], undefined);
+		await timeout(0);
+		harness.partVisibility.set(Parts.AUXILIARYBAR_PART, false);
+		harness.onDidChangePartVisibility.fire({ partId: Parts.AUXILIARYBAR_PART, visible: false });
+		await timeout(0);
+
+		harness.activeSessionObs.set(sessionB, undefined);
+		harness.visibleSessionsObs.set([sessionB], undefined);
+		await timeout(0);
+		harness.partVisibility.set(Parts.AUXILIARYBAR_PART, true);
+		harness.onDidChangePartVisibility.fire({ partId: Parts.AUXILIARYBAR_PART, visible: true });
+		await timeout(0);
+
+		harness.activeEditorInput = makeWorkspaceFileEditor();
+		harness.onDidActiveEditorChange.fire();
+		harness.activeSessionObs.set(sessionA, undefined);
+		harness.visibleSessionsObs.set([sessionA], undefined);
+		await timeout(0);
+
+		assert.strictEqual(harness.partVisibility.get(Parts.AUXILIARYBAR_PART), false,
+			'session A detail-hidden state must win over any queued detail-container sync');
+	});
+
+	test('[per-session detail] persists detail visibility and restores it after reload', async () => {
+		let controller = createSinglePaneController({ activateAux: true });
+		await timeout(0);
+		const session = makeSession(URI.parse('session:1'));
+		harness.activeSessionObs.set(session, undefined);
+		await timeout(0);
+
+		harness.partVisibility.set(Parts.AUXILIARYBAR_PART, false);
+		harness.onDidChangePartVisibility.fire({ partId: Parts.AUXILIARYBAR_PART, visible: false });
+		harness.storageService.flush(WillSaveStateReason.SHUTDOWN);
+		const persisted = JSON.parse(harness.storageService.get('sessions.singlePane.layoutState', StorageScope.WORKSPACE) ?? '[]') as { sessionResource: string; viewState?: { auxiliaryBarVisible: boolean } }[];
+		assert.deepStrictEqual(persisted.map(entry => ({ sessionResource: entry.sessionResource, auxiliaryBarVisible: entry.viewState?.auxiliaryBarVisible })),
+			[{ sessionResource: session.resource.toString(), auxiliaryBarVisible: false }]);
+
+		store.clear();
+
+		controller = createSinglePaneController({
+			activateAux: true,
+			revealAuxiliaryBarOnOpen: true,
+			initialPartVisibility: new Map([[Parts.AUXILIARYBAR_PART, true], [Parts.EDITOR_PART, true]]),
+			layoutState: persisted,
+		});
+		harness.activeSessionObs.set(session, undefined);
+		await timeout(0);
+
+		assert.deepStrictEqual({
+			auxVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
+			viewState: controller.getViewState(session.resource)?.auxiliaryBarVisible,
+		}, {
+			auxVisible: false,
+			viewState: false,
 		});
 	});
 
@@ -1413,6 +1555,79 @@ suite('LayoutController (desktop)', () => {
 		);
 	});
 
+	test('[single-pane] preserves detail-only layout when an active new session is replaced by its created session', async () => {
+		const workspaceFolders = [{ uri: URI.file('/repo') }];
+		const controller = createSinglePaneController({ singlePaneLayoutEnabled: true, workspaceFolders });
+		const draft = makeSession(URI.parse('session:draft'), { status: SessionStatus.Untitled, isCreated: false });
+		const created = makeSession(URI.parse('session:created'));
+
+		// The new-session view starts Files/detail-only: detail visible, editor hidden.
+		harness.activeSessionObs.set(draft, undefined);
+		harness.visibleSessionsObs.set([draft], undefined);
+		await timeout(0);
+		harness.partVisibility.set(Parts.AUXILIARYBAR_PART, true);
+		harness.partVisibility.set(Parts.EDITOR_PART, false);
+		harness.onDidChangePartVisibility.fire({ partId: Parts.EDITOR_PART, visible: false });
+		assert.strictEqual(controller.getEditorPartHidden(draft.resource), true);
+
+		harness.setPartHiddenCalls = [];
+		harness.openedViews = [];
+		// The provider commits the draft as a new resource, then the visible slot updates.
+		harness.onDidReplaceSession.fire({ from: draft, to: created });
+		harness.activeSessionObs.set(created, undefined);
+		harness.visibleSessionsObs.set([created], undefined);
+		await timeout(0);
+
+		assert.deepStrictEqual({
+			editorReveals: harness.setPartHiddenCalls.filter(c => c.part === Parts.EDITOR_PART && c.hidden === false).length,
+			editorHides: harness.setPartHiddenCalls.filter(c => c.part === Parts.EDITOR_PART && c.hidden === true).length,
+			openedChanges: harness.openedViews.includes(CHANGES_VIEW_ID),
+			editorPartHidden: controller.getEditorPartHidden(created.resource),
+			detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
+			editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
+		}, {
+			editorReveals: 0,
+			editorHides: 0,
+			openedChanges: true,
+			editorPartHidden: true,
+			detailVisible: true,
+			editorVisible: false,
+		});
+	});
+
+	test('[single-pane] preserves editor-hidden layout on submit even when the draft state was never captured', async () => {
+		// Mirrors the real app: the new-session editor starts hidden with no
+		// visible→hidden transition, so `_editorPartHiddenBySession` is never
+		// captured for the draft. The fix must still keep the editor hidden on
+		// submit (via the draft→committed replacement preserve), not reveal it.
+		const workspaceFolders = [{ uri: URI.file('/repo') }];
+		createSinglePaneController({ singlePaneLayoutEnabled: true, workspaceFolders });
+		const draft = makeSession(URI.parse('session:draft'), { status: SessionStatus.Untitled, isCreated: false });
+		const created = makeSession(URI.parse('session:created'));
+
+		// Detail-only on-screen, but WITHOUT firing the editor-visibility capture event.
+		harness.activeSessionObs.set(draft, undefined);
+		harness.visibleSessionsObs.set([draft], undefined);
+		await timeout(0);
+		harness.partVisibility.set(Parts.AUXILIARYBAR_PART, true);
+		harness.partVisibility.set(Parts.EDITOR_PART, false);
+
+		harness.setPartHiddenCalls = [];
+		// The provider commits the draft, then the visible slot updates.
+		harness.onDidReplaceSession.fire({ from: draft, to: created });
+		harness.activeSessionObs.set(created, undefined);
+		harness.visibleSessionsObs.set([created], undefined);
+		await timeout(0);
+
+		assert.deepStrictEqual({
+			editorReveals: harness.setPartHiddenCalls.filter(c => c.part === Parts.EDITOR_PART && c.hidden === false).length,
+			editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
+		}, {
+			editorReveals: 0,
+			editorVisible: false,
+		});
+	});
+
 	test('[single-pane] does not reveal the editor part for a created session whose editor was explicitly hidden', async () => {
 		const workspaceFolders = [{ uri: URI.file('/repo') }];
 		createSinglePaneController({
@@ -1959,25 +2174,30 @@ suite('LayoutController (desktop)', () => {
 		assert.deepStrictEqual(sidebarHiddenCalls(), []);
 	});
 
-	test('[D7 single-pane] contributes the Toggle Details command to the editor title', () => {
+	test('[D7 single-pane] contributes the Toggle Details command to the editor title layout cluster', () => {
 		createSinglePaneController();
 
-		const items = MenuRegistry.getMenuItems(MenuId.EditorTitle)
+		const items = MenuRegistry.getMenuItems(MenuId.EditorTitleLayout)
 			.filter(isIMenuItem)
 			.filter(item => item.command.id === TOGGLE_DETAILS_COMMAND_ID);
 
-		assert.strictEqual(items.length, 1, 'exactly one Toggle Details item on the editor title');
+		assert.strictEqual(items.length, 1, 'exactly one Toggle Details item on the editor title layout cluster');
 		const when = items[0].when?.serialize() ?? '';
 		assert.deepStrictEqual({
 			icon: ThemeIcon.isThemeIcon(items[0].command.icon) ? items[0].command.icon.id : undefined,
 			order: items[0].order,
 			hasToggled: !!items[0].command.toggled,
 			gatedOnEditorArea: when.includes(MainEditorAreaVisibleContext.key),
+			gatedOnDockedDetails: when.includes(HasDockedDetailsContext.key),
 		}, {
 			icon: Codicon.listSelection.id,
-			order: 1000001,
+			// Conditional (hidden for tab types with no detail, e.g. browser and
+			// search), but keeps its trailing position after the always-present
+			// maximize (order 10) and hide-editor (order 20) items.
+			order: 30,
 			hasToggled: true,
 			gatedOnEditorArea: true,
+			gatedOnDockedDetails: true,
 		});
 	});
 
@@ -2256,6 +2476,32 @@ suite('LayoutController (desktop)', () => {
 		assert.deepStrictEqual({ hasChangesTab: hasChangesTab(), hasFilesTab: hasFilesTab() }, { hasChangesTab: true, hasFilesTab: true });
 	});
 
+	test('[managed tabs / Changes pill] reveals the editor area before opening the managed Changes editor', async () => {
+		createSinglePaneController({ activateAux: true });
+		await settle();
+
+		const session = makeSession(URI.parse('session:1'));
+		harness.activeSessionObs.set(session, undefined);
+		await settle();
+
+		harness.partVisibility.set(Parts.EDITOR_PART, false);
+		harness.setPartHiddenCalls = [];
+
+		const handler = CommandsRegistry.getCommand('workbench.agentSessions.action.viewChanges')?.handler;
+		assert.ok(handler, 'Changes pill command should be registered');
+
+		await handler(harness.instaService, session);
+		await settle();
+
+		assert.deepStrictEqual({
+			editorRevealed: harness.setPartHiddenCalls.some(c => c.part === Parts.EDITOR_PART && c.hidden === false),
+			hasChangesTab: hasChangesTab(),
+		}, {
+			editorRevealed: true,
+			hasChangesTab: true,
+		});
+	});
+
 	test('[managed tabs / Scenario 9] shows only the Files tab for a new-session view', async () => {
 		createSinglePaneController({ activateAux: true });
 		await settle();
@@ -2266,7 +2512,7 @@ suite('LayoutController (desktop)', () => {
 		assert.deepStrictEqual({ hasChangesTab: hasChangesTab(), hasFilesTab: hasFilesTab() }, { hasChangesTab: false, hasFilesTab: true });
 	});
 
-	test('[managed tabs / Scenario 9] keeps the Files tab when a real editor opens (only removed on explicit close)', async () => {
+	test('[managed tabs / Scenario 9] removes the Files tab while a real editor is open and re-adds it when none remain', async () => {
 		createSinglePaneController({ activateAux: true });
 		await settle();
 
@@ -2275,12 +2521,131 @@ suite('LayoutController (desktop)', () => {
 		assert.strictEqual(hasFilesTab(), true);
 
 		// A real file opens into a visible editor area.
-		harness.activeGroupEditors.push(store.add(new TestStubEditorInput(URI.file('/repo/a.ts'))));
+		const realEditor = store.add(new TestStubEditorInput(URI.file('/repo/a.ts')));
+		harness.activeGroupEditors.push(realEditor);
+		harness.partVisibility.set(Parts.EDITOR_PART, true);
+		harness.onDidEditorsChange.fire();
+		await settle();
+		const filesRemoved = !hasFilesTab();
+
+		harness.activeGroupEditors.splice(harness.activeGroupEditors.indexOf(realEditor), 1);
+		harness.onDidEditorsChange.fire();
+		await settle();
+
+		assert.deepStrictEqual({
+			filesRemoved,
+			filesReadded: hasFilesTab(),
+		}, {
+			filesRemoved: true,
+			filesReadded: true,
+		});
+	});
+
+	test('[managed tabs / Scenario 9] keeps the Files tab when a non-file editor (e.g. the browser) opens', async () => {
+		createSinglePaneController({ activateAux: true });
+		await settle();
+
+		harness.activeSessionObs.set(makeSession(URI.parse('session:1')), undefined);
+		await settle();
+		assert.strictEqual(hasFilesTab(), true);
+
+		// A non-file editor (the integrated browser uses the browserView scheme) opens
+		// into a visible editor area. It must NOT collapse the Files placeholder.
+		const browserEditor = store.add(new TestStubEditorInput(URI.parse('browserView://host/page')));
+		harness.activeGroupEditors.push(browserEditor);
+		harness.partVisibility.set(Parts.EDITOR_PART, true);
+		harness.onDidEditorsChange.fire();
+		await settle();
+
+		assert.strictEqual(hasFilesTab(), true, 'a non-file editor must not remove the Files tab');
+	});
+
+	test('[single-pane] closes non-managed tabs when the editor area hides and reopens them when shown', async () => {
+		createSinglePaneController({ activateAux: true });
+		await settle();
+
+		harness.activeSessionObs.set(makeSession(URI.parse('session:1')), undefined);
+		await settle();
+
+		// A real file opens between the managed tabs while the editor area is visible.
+		const fileResource = URI.file('/repo/a.ts');
+		harness.activeGroupEditors.splice(1, 0, store.add(new TestStubEditorInput(fileResource)));
+		harness.partVisibility.set(Parts.EDITOR_PART, true);
+		harness.onDidChangePartVisibility.fire({ partId: Parts.EDITOR_PART, visible: true });
+		await settle();
+		const originalIndex = harness.activeGroupEditors.findIndex(e => e.resource && isEqual(e.resource, fileResource));
+
+		// Hide the editor area: the real file tab closes, the managed Files tab stays.
+		harness.partVisibility.set(Parts.EDITOR_PART, false);
+		harness.onDidChangePartVisibility.fire({ partId: Parts.EDITOR_PART, visible: false });
+		await settle();
+
+		const closedFile = harness.closedEditors.some(e => isEqual(e.resource!, fileResource));
+		const filesTabKept = hasFilesTab();
+		const fileTabGone = !harness.activeGroupEditors.some(e => e.resource && isEqual(e.resource, fileResource));
+
+		// Show the editor area again: the file tab is reopened at its original position.
+		harness.openedEditors = [];
 		harness.partVisibility.set(Parts.EDITOR_PART, true);
 		harness.onDidChangePartVisibility.fire({ partId: Parts.EDITOR_PART, visible: true });
 		await settle();
 
-		assert.strictEqual(hasFilesTab(), true, 'the Files tab is not auto-removed based on editor visibility');
+		assert.deepStrictEqual({
+			closedFile,
+			filesTabKept,
+			fileTabGone,
+			reopenedFile: harness.openedEditors.some(e => isResourceEditorInput(e) && isEqual(e.resource, fileResource)),
+			restoredAtOriginalIndex: harness.activeGroupEditors.findIndex(e => e.resource && isEqual(e.resource, fileResource)) === originalIndex,
+		}, {
+			closedFile: true,
+			filesTabKept: true,
+			fileTabGone: true,
+			reopenedFile: true,
+			restoredAtOriginalIndex: true,
+		});
+	});
+
+	test('[single-pane] closes a non-restorable non-docked tab (e.g. untitled Search) when the editor area hides, without restoring it', async () => {
+		createSinglePaneController({ activateAux: true });
+		await settle();
+
+		harness.activeSessionObs.set(makeSession(URI.parse('session:1')), undefined);
+		await settle();
+
+		// A dirty, non-restorable editor (like an untitled Search editor) opens
+		// between the managed tabs while the editor area is visible.
+		const searchResource = URI.parse('search-editor:/Untitled-1');
+		harness.activeGroupEditors.splice(1, 0, store.add(new TestStubEditorInput(searchResource, { dirty: true, nonRestorable: true })));
+		harness.partVisibility.set(Parts.EDITOR_PART, true);
+		harness.onDidChangePartVisibility.fire({ partId: Parts.EDITOR_PART, visible: true });
+		await settle();
+
+		// Hide the editor area: the non-docked tab closes even though it is dirty and
+		// cannot be captured; only the managed Files tab remains.
+		harness.partVisibility.set(Parts.EDITOR_PART, false);
+		harness.onDidChangePartVisibility.fire({ partId: Parts.EDITOR_PART, visible: false });
+		await settle();
+
+		const closedSearch = harness.closedEditors.some(e => isEqual(e.resource!, searchResource));
+		const searchTabGone = !harness.activeGroupEditors.some(e => e.resource && isEqual(e.resource, searchResource));
+
+		// Show the editor area again: the non-restorable tab is NOT reopened.
+		harness.openedEditors = [];
+		harness.partVisibility.set(Parts.EDITOR_PART, true);
+		harness.onDidChangePartVisibility.fire({ partId: Parts.EDITOR_PART, visible: true });
+		await settle();
+
+		assert.deepStrictEqual({
+			closedSearch,
+			searchTabGone,
+			filesTabKept: hasFilesTab(),
+			reopenedSearch: harness.openedEditors.some(e => isResourceEditorInput(e) && isEqual(e.resource, searchResource)),
+		}, {
+			closedSearch: true,
+			searchTabGone: true,
+			filesTabKept: true,
+			reopenedSearch: false,
+		});
 	});
 
 	test('[managed tabs / Change 2] does not re-ensure a managed tab after the user closes it', async () => {
@@ -2321,6 +2686,117 @@ suite('LayoutController (desktop)', () => {
 		await settle();
 
 		assert.strictEqual(hasFilesTab(), true, 'a dismissed tab is re-ensured for the new session');
+	});
+
+	test('[managed tabs / add-tab] closing the Changes tab flips SinglePaneChangesTabMissingContext', async () => {
+		createSinglePaneController({ activateAux: true });
+		await settle();
+
+		harness.activeSessionObs.set(makeSession(URI.parse('session:1')), undefined);
+		await settle();
+		const changesTab = harness.activeGroupEditors.find(e => !(e instanceof EmptyFileEditorInput) && e.resource !== undefined)!;
+		assert.strictEqual(harness.contextKeyService.getContextKeyValue(SinglePaneChangesTabMissingContext.key), false);
+
+		// User closes the Changes tab.
+		harness.activeGroupEditors.splice(harness.activeGroupEditors.indexOf(changesTab), 1);
+		harness.onDidCloseEditor.fire({ editor: changesTab });
+		harness.onDidEditorsChange.fire();
+		await settle();
+
+		assert.deepStrictEqual({
+			hasChangesTab: hasChangesTab(),
+			changesTabMissing: harness.contextKeyService.getContextKeyValue(SinglePaneChangesTabMissingContext.key)
+		}, { hasChangesTab: false, changesTabMissing: true });
+	});
+
+	test('[managed tabs / add-tab] closing the Files tab flips SinglePaneFilesTabMissingContext', async () => {
+		createSinglePaneController({ activateAux: true });
+		await settle();
+
+		harness.activeSessionObs.set(makeSession(URI.parse('session:1')), undefined);
+		await settle();
+		const fileTab = harness.activeGroupEditors.find(e => e instanceof EmptyFileEditorInput)!;
+		assert.strictEqual(harness.contextKeyService.getContextKeyValue(SinglePaneFilesTabMissingContext.key), false);
+
+		// User closes the Files tab.
+		harness.activeGroupEditors.splice(harness.activeGroupEditors.indexOf(fileTab), 1);
+		harness.onDidCloseEditor.fire({ editor: fileTab });
+		harness.onDidEditorsChange.fire();
+		await settle();
+
+		assert.deepStrictEqual({
+			hasFilesTab: hasFilesTab(),
+			filesTabMissing: harness.contextKeyService.getContextKeyValue(SinglePaneFilesTabMissingContext.key)
+		}, { hasFilesTab: false, filesTabMissing: true });
+	});
+
+	test('[managed tabs / add-tab] reopening the Changes tab clears its dismissal and the missing context', async () => {
+		createSinglePaneController({ activateAux: true });
+		await settle();
+
+		const session = URI.parse('session:1');
+		harness.activeSessionObs.set(makeSession(session), undefined);
+		await settle();
+		const changesTab = harness.activeGroupEditors.find(e => !(e instanceof EmptyFileEditorInput) && e.resource !== undefined)!;
+
+		// User closes the Changes tab -> dismissed, context becomes true.
+		harness.activeGroupEditors.splice(harness.activeGroupEditors.indexOf(changesTab), 1);
+		harness.onDidCloseEditor.fire({ editor: changesTab });
+		harness.onDidEditorsChange.fire();
+		await settle();
+		assert.strictEqual(harness.contextKeyService.getContextKeyValue(SinglePaneChangesTabMissingContext.key), true);
+
+		// Reopen it (as the `+` "Changes" entry does): the Changes editor reappears.
+		const changesResource = harness.sessionChangesService.getChangesEditorResource(session);
+		harness.activeGroupEditors.push(store.add(new TestStubEditorInput(changesResource)));
+		harness.onDidEditorsChange.fire();
+		await settle();
+
+		// The dismissal is cleared so the controller resumes managing the tab: a
+		// later routine sync retains it and the missing context stays false.
+		harness.onDidEditorsChange.fire();
+		await settle();
+		assert.deepStrictEqual({
+			hasChangesTab: hasChangesTab(),
+			changesTabMissing: harness.contextKeyService.getContextKeyValue(SinglePaneChangesTabMissingContext.key)
+		}, { hasChangesTab: true, changesTabMissing: false });
+	});
+
+	test('[managed tabs / add-tab] reopening managed tabs from the plus menu adds them at the end', async () => {
+		createSinglePaneController({ activateAux: true });
+		await settle();
+
+		const session = URI.parse('session:1');
+		harness.activeSessionObs.set(makeSession(session), undefined);
+		await settle();
+
+		const changesTab = harness.activeGroupEditors.find(e => !(e instanceof EmptyFileEditorInput) && e.resource !== undefined)!;
+		const filesTab = harness.activeGroupEditors.find(e => e instanceof EmptyFileEditorInput)!;
+		const extraEditor = store.add(new TestStubEditorInput(URI.file('/repo/extra.ts')));
+		harness.activeGroupEditors.push(extraEditor);
+
+		harness.activeGroupEditors.splice(harness.activeGroupEditors.indexOf(changesTab), 1);
+		harness.onDidCloseEditor.fire({ editor: changesTab });
+		harness.activeGroupEditors.splice(harness.activeGroupEditors.indexOf(filesTab), 1);
+		harness.onDidCloseEditor.fire({ editor: filesTab });
+		harness.onDidEditorsChange.fire();
+		await settle();
+
+		await new NewChangesTabAction().run(harness.instaService);
+		await new NewFileTabAction().run(harness.instaService);
+
+		assert.deepStrictEqual(harness.activeGroupEditors.map(editor => {
+			if (editor === extraEditor) {
+				return 'extra';
+			}
+			if (editor instanceof EmptyFileEditorInput) {
+				return 'files';
+			}
+			if (editor.resource && isEqual(editor.resource, harness.sessionChangesService.getChangesEditorResource(session))) {
+				return 'changes';
+			}
+			return 'other';
+		}), ['extra', 'changes', 'files']);
 	});
 
 	test('[managed tabs / reload] closing a stale Changes tab happens under editor-visibility suppression', async () => {

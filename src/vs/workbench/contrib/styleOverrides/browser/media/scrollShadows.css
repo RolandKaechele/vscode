@@ -45,27 +45,6 @@
 	--scroll-shadow-surface: var(--vscode-sideBar-background, var(--vscode-editor-background));
 }
 
-/* =============================================================================
- * Lists and trees.
- * ========================================================================== */
-.style-override .monaco-list {
-	position: relative;
-}
-
-.style-override .monaco-list > .monaco-scrollable-element::after {
-	content: "";
-	position: absolute;
-	left: 0;
-	right: 0;
-	height: 12px;
-	pointer-events: none;
-	z-index: 10;
-}
-
-.style-override .monaco-list > .monaco-scrollable-element::after {
-	bottom: 0;
-	background: linear-gradient(to top, var(--scroll-shadow-surface), transparent);
-}
 
 /* =============================================================================
  * Editor area. The main editor viewport scrolls inside `.editor-scrollable`;
@@ -117,5 +96,15 @@
  * ========================================================================== */
 .style-override .suggest-input-container .monaco-editor .editor-scrollable::before,
 .style-override .suggest-input-container .monaco-editor .editor-scrollable::after {
+	display: none;
+}
+
+/* =============================================================================
+ * Interactive input editors (e.g. the chat input) also live inside the editor
+ * part but should read as plain inputs, not as scrolling editor surfaces.
+ * Suppress the edge fades there so the input keeps a flat background and never
+ * shows the editor-coloured rectangle.
+ * ========================================================================== */
+.style-override .part.editor .interactive-input-editor .editor-scrollable::after {
 	display: none;
 }
