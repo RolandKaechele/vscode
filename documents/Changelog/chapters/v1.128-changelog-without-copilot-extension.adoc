@@ -1,0 +1,379 @@
+= VS Code 1.128 Changelog (Core / Fork - excludes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.128` into
+`release/1.127`, excluding everything under `extensions/copilot` (the
+built-in GitHub Copilot CLI/agent extension, which this fork does not ship).
+Each entry links to the originating pull request on
+https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+// tag::core-entries[]
+* [cherry-pick] Add setting to use the main BYOK model as the default copilot utility model
+* [cherry-pick] Ask for reload when changing setting `chat.agentHost.byokModels.enabled`
+* [cherry-pick] Cache assignment filter results per filter in the assignment service (link:https://github.com/microsoft/vscode/pull/324711[#324711])
+* [cherry-pick] Experiment-control Markdown default editor in Agents window, default off
+* [cherry-pick] Fix chat persistence issue on session restart in Agents Window (link:https://github.com/microsoft/vscode/pull/324504[#324504])
+* [Cherry-pick] Remove last-used session type and agent logic (#323484) (link:https://github.com/microsoft/vscode/pull/324826[#324826])
+* [cherry-pick] Rename `copilotCLI` group to `Copilot` in chat model picker
+* [cherry-pick] Revert PR 323316 (link:https://github.com/microsoft/vscode/pull/323544[#323544])
+* a11y: Update placeholder foreground colors in input fields for dark and light themes (link:https://github.com/microsoft/vscode/pull/324183[#324183])
+* a11y: Update scrollbar and minimap slider colors for better visibility (link:https://github.com/microsoft/vscode/pull/324179[#324179])
+* a11y: Update theme selection and hover colors for better visibility (link:https://github.com/microsoft/vscode/pull/324191[#324191])
+* a11y: Update warning icon colors in 2026 Light theme (link:https://github.com/microsoft/vscode/pull/324192[#324192])
+* Add agent skill for integrated browser work (link:https://github.com/microsoft/vscode/pull/323788[#323788])
+* Add AH copilot SDK customization test (link:https://github.com/microsoft/vscode/pull/323695[#323695])
+* Add BYOK defaulting coverage for language model info
+* Add client tool completion routing logs
+* Add codicon styling for auxiliary bar action items (link:https://github.com/microsoft/vscode/pull/323432[#323432])
+* Add copy button to exception peek view in debugger
+* Add padding to agent sessions title container in chat viewpane
+* Add proxy service, translation, and tests
+* add real Copilot SDK tests with mocked LLM (link:https://github.com/microsoft/vscode/pull/323769[#323769])
+* Add sshd to devcontainer features (link:https://github.com/microsoft/vscode/pull/322971[#322971])
+* Add tailored tool-call rendering for agent-coordination SDK tools (link:https://github.com/microsoft/vscode/pull/324284[#324284])
+* Add telemetry to measure TAS (exp) call latency (link:https://github.com/microsoft/vscode/pull/323601[#323601])
+* add tests for the launcher
+* Add title bar style override for macOS (link:https://github.com/microsoft/vscode/pull/323435[#323435])
+* Add Tools tree keyboard navigation, fix focus outline cut-off at widget edges (link:https://github.com/microsoft/vscode/pull/323984[#323984])
+* adding hover copy button in verbose hover
+* Adding search for extension or MCP server  (link:https://github.com/microsoft/vscode/pull/323493[#323493])
+* address comments
+* address lifecycle comment
+* adds agentEditorComments proposed API for markdown editor (link:https://github.com/microsoft/vscode/pull/324207[#324207])
+* adds proposed createQuickDiffInformation API, adopts it in markdown editor. (link:https://github.com/microsoft/vscode/pull/323470[#323470])
+* Adjust chat input editor min height calculations (link:https://github.com/microsoft/vscode/pull/324289[#324289])
+* Adjust inset values for pane header separator for improved alignment
+* Adjust layout and styling for floating panels and activity bar for improved consistency
+* agent host: let the Agents app serve BYOK and degrade gracefully without a handler
+* Agent host: run `!`-prefixed chat messages as terminal commands (link:https://github.com/microsoft/vscode/pull/324270[#324270])
+* agent host: serve BYOK models from any connected window
+* Agent host: show tool intention on terminal tool cards (link:https://github.com/microsoft/vscode/pull/324347[#324347])
+* agent host: surface BYOK model vision capability
+* Agent Host: Use SDK shell exit metadata for command decorations (link:https://github.com/microsoft/vscode/pull/323922[#323922])
+* Agent-host MCP authentication + accurate/persisted MCP auth state (link:https://github.com/microsoft/vscode/pull/323968[#323968])
+* AgentHost - 💄 clean-up operations (link:https://github.com/microsoft/vscode/pull/323713[#323713])
+* AgentHost - 💄 refactor building the changeset catalog (link:https://github.com/microsoft/vscode/pull/323719[#323719])
+* AgentHost - add table to store reviewed files (link:https://github.com/microsoft/vscode/pull/324116[#324116])
+* AgentHost - chat working directory fix (link:https://github.com/microsoft/vscode/pull/324036[#324036])
+* AgentHost - do not resolve refs when computing diffs between refs (link:https://github.com/microsoft/vscode/pull/323422[#323422])
+* AgentHost - exclude changes to the `.git` file/folder (link:https://github.com/microsoft/vscode/pull/324513[#324513])
+* AgentHost - fix commit changes operation visibility (link:https://github.com/microsoft/vscode/pull/323459[#323459])
+* AgentHost - fix opening files when using checkpoint refs (link:https://github.com/microsoft/vscode/pull/323932[#323932])
+* AgentHost - move creating the changesets to the coordinator (link:https://github.com/microsoft/vscode/pull/323631[#323631])
+* AgentHost - restore changesets when reloading the window (link:https://github.com/microsoft/vscode/pull/323494[#323494])
+* AgentHost - tweak loading when switching sessions (link:https://github.com/microsoft/vscode/pull/323991[#323991])
+* agentHost: add opt-in BYOK language-model bridge for agent-host sessions
+* agentHost: add stalled tool call telemetry (link:https://github.com/microsoft/vscode/pull/324327[#324327])
+* agentHost: chat-address the operational agent methods (collapse default/peer branches) (link:https://github.com/microsoft/vscode/pull/323967[#323967])
+* agentHost: fix stalled completion duration (link:https://github.com/microsoft/vscode/pull/324337[#324337])
+* agentHost: link workspace references in responses (link:https://github.com/microsoft/vscode/pull/324326[#324326])
+* agentHost: re-sync protocol types from AHP (AgentCapabilities now generated) (link:https://github.com/microsoft/vscode/pull/323935[#323935])
+* agentHost: resolve per-chat effective working directory in session projection (link:https://github.com/microsoft/vscode/pull/323950[#323950])
+* agentHost: Show background agents as complete (link:https://github.com/microsoft/vscode/pull/323805[#323805])
+* agentHost: show download progress for agent SDK binaries
+* agentHost: surface SDK download as one progress stream per provider
+* agentHost: sync .vscode/mcp.json servers, enable SDK config discovery (link:https://github.com/microsoft/vscode/pull/324129[#324129])
+* Agents - add "Discard Changes" action into the multi-file diff editor (link:https://github.com/microsoft/vscode/pull/323894[#323894])
+* Agents - add review/unreview operation to the multi-file diff editor (link:https://github.com/microsoft/vscode/pull/324218[#324218])
+* Agents - always show actions in the multi-file diff editor (link:https://github.com/microsoft/vscode/pull/324058[#324058])
+* Agents - animated changes summary action (link:https://github.com/microsoft/vscode/pull/324266[#324266])
+* Agents - cleanup branch changes subscription (link:https://github.com/microsoft/vscode/pull/323887[#323887])
+* Agents - clear changes when switching between sessions, but not when siwtching between changesets (link:https://github.com/microsoft/vscode/pull/323918[#323918])
+* Agents - fix edge case for loading changesets (link:https://github.com/microsoft/vscode/pull/323735[#323735])
+* Agents - fix issue with reviewed/unreviewed state detection (link:https://github.com/microsoft/vscode/pull/324400[#324400])
+* Agents - handle sessions in a folders with no git repository (link:https://github.com/microsoft/vscode/pull/324075[#324075])
+* Agents - reduce flickering of the change list + actions (link:https://github.com/microsoft/vscode/pull/323593[#323593])
+* Agents - select the first available changeset when default is not present (link:https://github.com/microsoft/vscode/pull/323671[#323671])
+* Agents - use branch changes diff summary for sessions list and session title (link:https://github.com/microsoft/vscode/pull/323852[#323852])
+* Agents mobile: native bottom-sheet confirmation for archive-all (link:https://github.com/microsoft/vscode/pull/323607[#323607])
+* Agents mobile: phone-aware dialog handler (link:https://github.com/microsoft/vscode/pull/323741[#323741])
+* Agents mobile: UX improvements to open workspace action (link:https://github.com/microsoft/vscode/pull/322812[#322812])
+* AH: fix subagent rendering and tools not attaching (link:https://github.com/microsoft/vscode/pull/323638[#323638])
+* Allow opening browser tabs in a dedicated group or window (link:https://github.com/microsoft/vscode/pull/323930[#323930])
+* Always show last-updated time in sessions list (link:https://github.com/microsoft/vscode/pull/323499[#323499])
+* Automations PR 2 (Runner) (link:https://github.com/microsoft/vscode/pull/323810[#323810])
+* Automations: Management UI (create/edit dialog, list widget, ChatInputPart integration) (link:https://github.com/microsoft/vscode/pull/323914[#323914])
+* Automations: Wire into customizations UI (link:https://github.com/microsoft/vscode/pull/324167[#324167])
+* blocked sessions cleanup
+* Browser: allow loading all files when workspace trust is disabled (link:https://github.com/microsoft/vscode/pull/321043[#321043])
+* Browser: don't oversize the placeholder when DevTools is docked inline (link:https://github.com/microsoft/vscode/pull/324108[#324108])
+* Browser: fix url bar taking back focus after navigating on a new tab (link:https://github.com/microsoft/vscode/pull/323563[#323563])
+* build: avoid per-section Electron re-download in PR test runs (link:https://github.com/microsoft/vscode/pull/323341[#323341])
+* build(deps): bump @koa/router and @vscode/test-web (link:https://github.com/microsoft/vscode/pull/323784[#323784])
+* build(deps): bump js-yaml from 3.14.2 to 3.15.0 in /extensions/npm (link:https://github.com/microsoft/vscode/pull/323612[#323612])
+* build(deps): bump markdown-it from 12.3.2 to 14.2.0 in /extensions/markdown-language-features (link:https://github.com/microsoft/vscode/pull/321532[#321532])
+* build(deps): bump tmp from 0.2.6 to 0.2.7 in /test/automation (link:https://github.com/microsoft/vscode/pull/323938[#323938])
+* Bump @anthropic-ai/claude-agent-sdk to 0.3.198 (link:https://github.com/microsoft/vscode/pull/324105[#324105])
+* Bump version to 1.128.0 (link:https://github.com/microsoft/vscode/pull/323406[#323406])
+* Bump version to 1.128.1 (link:https://github.com/microsoft/vscode/pull/70[#70])
+* Cache local agent host sessions for instant startup display (link:https://github.com/microsoft/vscode/pull/324328[#324328])
+* Change Skip button to End Tour with Esc hint (link:https://github.com/microsoft/vscode/pull/323473[#323473])
+* Chat customizations contains content of deleted files (link:https://github.com/microsoft/vscode/pull/324067[#324067])
+* chat ux cleanup: attachments and thinking icons (link:https://github.com/microsoft/vscode/pull/323844[#323844])
+* chat: accept local folder paths in Install Plugin from Source (link:https://github.com/microsoft/vscode/pull/324120[#324120])
+* chat: add turn status pills for agent sessions (link:https://github.com/microsoft/vscode/pull/324413[#324413])
+* chat: avoid layout shift when switching sessions (link:https://github.com/microsoft/vscode/pull/323383[#323383])
+* chat: avoid relayout while hidden (link:https://github.com/microsoft/vscode/pull/324264[#324264])
+* chat: fix agent host Stop and Send action (link:https://github.com/microsoft/vscode/pull/324088[#324088])
+* chat: keep sticky scroll with pending messages (link:https://github.com/microsoft/vscode/pull/324087[#324087])
+* chat: remember focused agent session's model as last-used (link:https://github.com/microsoft/vscode/pull/323393[#323393])
+* chat: render Agent Host system notifications consistently (link:https://github.com/microsoft/vscode/pull/323382[#323382])
+* chat: revert 'keep sticky scroll with pending messages' (1.128) (link:https://github.com/microsoft/vscode/pull/324818[#324818])
+* chat: show "Starting MCP servers…" hint for slow agent-host startup (link:https://github.com/microsoft/vscode/pull/324103[#324103])
+* chat: use comment icon for comment tools in thinking widget (link:https://github.com/microsoft/vscode/pull/324040[#324040])
+* chore: bump electron@42.5.0 (link:https://github.com/microsoft/vscode/pull/321629[#321629])
+* chore: run npm audit fix (link:https://github.com/microsoft/vscode/pull/323165[#323165])
+* chore: run npm audit fix (link:https://github.com/microsoft/vscode/pull/323923[#323923])
+* chore: update macOS pgo profile for electron@42.5.0 (link:https://github.com/microsoft/vscode/pull/323702[#323702])
+* chore(agentHost): clarify enhanced-telemetry enabled log wording
+* chore(agentHost): remove temporary restricted-telemetry diagnostics
+* ci: switch archive.ubuntu.com to azure.archive.ubuntu.com for snap (link:https://github.com/microsoft/vscode/pull/74[#74])
+* Clean up ExPs (link:https://github.com/microsoft/vscode/pull/323979[#323979])
+* Close diff/multi-diff editor on agent feedback submit (link:https://github.com/microsoft/vscode/pull/323708[#323708])
+* codex: disable hosted image_generation tool via feature flag
+* copilot ah: test customization discovery and watching (link:https://github.com/microsoft/vscode/pull/323916[#323916])
+* createRealSession to accept URI for workingDirectory in integration tests to avoid confusion (link:https://github.com/microsoft/vscode/pull/323882[#323882])
+* Customization UI with agent host: Improve instructions page (link:https://github.com/microsoft/vscode/pull/323582[#323582])
+* customization UI: polish source folder pickers (link:https://github.com/microsoft/vscode/pull/323527[#323527])
+* Disable idle session eviction in agent host (link:https://github.com/microsoft/vscode/pull/323824[#323824])
+* Dispose autorun listeners upon completion of operations (link:https://github.com/microsoft/vscode/pull/324035[#324035])
+* early return if dom node is not connected (link:https://github.com/microsoft/vscode/pull/324216[#324216])
+* Emit `auth/required` when Claude flips native → proxy (link:https://github.com/microsoft/vscode/pull/323828[#323828])
+* Enable attaching text attachments in copilot integration test (link:https://github.com/microsoft/vscode/pull/322771[#322771])
+* Enable cache-break hint by default (link:https://github.com/microsoft/vscode/pull/323959[#323959])
+* enable manage models action
+* Enable remote proxying by default in Insiders (link:https://github.com/microsoft/vscode/pull/324109[#324109])
+* Enhance agent handling: rebase selected agent on worktree relocation and restore from draft on session resume (link:https://github.com/microsoft/vscode/pull/323548[#323548])
+* Enhance agent selection resolution during session materialization (link:https://github.com/microsoft/vscode/pull/323495[#323495])
+* Enhance BYOK proxy handle management in CopilotAgent and CopilotSessionLauncher
+* Enhance command filtering to include aliases in hidden runtime commands (link:https://github.com/microsoft/vscode/pull/323404[#323404])
+* Enhance CopilotSlashCommandCompletionProvider with session customizations and improve command handling (link:https://github.com/microsoft/vscode/pull/323931[#323931])
+* Expand agent feedback widget when revealing feedback (link:https://github.com/microsoft/vscode/pull/323687[#323687])
+* feat: add configuration for using Copilot models in BYOK scenarios and update utility model handling
+* feat: adding code actions for github and playwright server enablement (link:https://github.com/microsoft/vscode/pull/323469[#323469])
+* feat: enhance chat context usage details with reactive rendering and equality checks (link:https://github.com/microsoft/vscode/pull/323838[#323838])
+* feat(agentHost): add MSFT-internal + GH restricted telemetry API
+* feat(agentHost): emit enhanced GH request.options.tools per model call
+* feat(agentHost): enforce rt gate at the restricted telemetry sender (defense in depth)
+* feat(agentHost): source restricted telemetry endpoint from CAPI token
+* feat(automations): add foundation — types, storage, scheduler, leader election (link:https://github.com/microsoft/vscode/pull/323745[#323745])
+* Filter extension gallery results in Tools view (link:https://github.com/microsoft/vscode/pull/323986[#323986])
+* fix
+* Fix agent host checkpoint file changes flicker (link:https://github.com/microsoft/vscode/pull/324282[#324282])
+* Fix agent host client tool stalls (link:https://github.com/microsoft/vscode/pull/323526[#323526])
+* Fix Agent Host telemetry gaps (link:https://github.com/microsoft/vscode/pull/324278[#324278])
+* Fix agent host worktree metadata timing (link:https://github.com/microsoft/vscode/pull/324280[#324280])
+* fix agents window misplaced steering hover (link:https://github.com/microsoft/vscode/pull/324254[#324254])
+* fix AH code blocks (link:https://github.com/microsoft/vscode/pull/323665[#323665])
+* fix auto mode attachment language + sent attachment errors (link:https://github.com/microsoft/vscode/pull/323807[#323807])
+* Fix background browser screenshots on Mac (link:https://github.com/microsoft/vscode/pull/323637[#323637])
+* Fix blocked agent host sessions from nested subagent client tools (link:https://github.com/microsoft/vscode/pull/323815[#323815])
+* Fix browser behaviors in agents window (link:https://github.com/microsoft/vscode/pull/324118[#324118])
+* Fix button wrapping in onboarding tour spotlight (link:https://github.com/microsoft/vscode/pull/323678[#323678])
+* Fix chat progressive rendering after hidden updates (link:https://github.com/microsoft/vscode/pull/324260[#324260])
+* Fix codeblock spacing when it follows a list in chat (link:https://github.com/microsoft/vscode/pull/324340[#324340])
+* fix comment
+* fix comment
+* fix comment
+* Fix compact chat response summary styling (link:https://github.com/microsoft/vscode/pull/323774[#323774])
+* Fix flaky unit-test test (link:https://github.com/microsoft/vscode/pull/324017[#324017])
+* fix format
+* fix image carousel attachments + persistent images + serialize them better (link:https://github.com/microsoft/vscode/pull/323782[#323782])
+* Fix intermittent Apply CG NOTICE failures (gate to publishing builds + continueOnError) (link:https://github.com/microsoft/vscode/pull/323516[#323516])
+* Fix issues with chat perf pipeline (link:https://github.com/microsoft/vscode/pull/323917[#323917])
+* fix mismatched spinners in chat (link:https://github.com/microsoft/vscode/pull/324140[#324140])
+* Fix multiple askQuestions in Agent Host (link:https://github.com/microsoft/vscode/pull/323943[#323943])
+* Fix paths on flaky smoke pipeline (link:https://github.com/microsoft/vscode/pull/323519[#323519])
+* fix persistent workbench UI performance degradation (#324986) (link:https://github.com/microsoft/vscode/pull/73[#73])
+* Fix potential memory leak in terminal link hover (link:https://github.com/microsoft/vscode/pull/323629[#323629])
+* Fix pricing hover for Codex + Claude (link:https://github.com/microsoft/vscode/pull/323599[#323599])
+* Fix restored Agent Host workspace context (link:https://github.com/microsoft/vscode/pull/323648[#323648])
+* Fix skill invocation attribution for subagents (link:https://github.com/microsoft/vscode/pull/324272[#324272])
+* Fix smoke test pipeline (link:https://github.com/microsoft/vscode/pull/324013[#324013])
+* Fix some potential memory leaks in the terminal suggest addon (link:https://github.com/microsoft/vscode/pull/323627[#323627])
+* Fix subagent client tool completion routing
+* fix subagent header bug (link:https://github.com/microsoft/vscode/pull/324104[#324104])
+* fix test
+* fix tool call propagation
+* Fix tool selection in Local harness (link:https://github.com/microsoft/vscode/pull/324157[#324157])
+* fix: add getFloatingSidebarSiblingToEditorStatus function for improved layout handling
+* fix: Add style override for title height in PartLayout to ensure consistent layout
+* fix: add top margin for sidebars when aligned with editor in top panel position
+* fix: adding related information to accessible content (link:https://github.com/microsoft/vscode/pull/324031[#324031])
+* fix: adjust margins for floating panels and editor positioning to improve layout consistency
+* fix: adjust sash handle dimensions and box-shadow for improved visibility
+* fix: enhance floating panel margins and alignment for improved layout consistency
+* fix: guard against disposed instantiation service in terminal link detection (fixes #316439) (link:https://github.com/microsoft/vscode/pull/316666[#316666])
+* fix: improve rendering of mermaid blocks by using DOMParser for HTML parsing (link:https://github.com/microsoft/vscode/pull/68[#68])
+* fix: making insertFinalNewLine work if last line contains whitespaces (link:https://github.com/microsoft/vscode/pull/324194[#324194])
+* fix: optimize panel visibility checks for improved layout handling
+* fix: reduce size and adjust box-shadow of sash handle for improved visibility
+* fix: refactor floating panel margin calculations for improved layout handling
+* fix: remove duplicate Enum entry in CompletionItemKinds mapping (link:https://github.com/microsoft/vscode/pull/322700[#322700])
+* fix: restore color theme when detecting high contrast theme (link:https://github.com/microsoft/vscode/pull/324025[#324025])
+* fix: simplify sidebar sibling check logic for improved readability and maintainability
+* fix: surface underlying cause in ExtensionError for telemetry (fixes #321638) (link:https://github.com/microsoft/vscode/pull/321645[#321645])
+* fix: telemetry error (link:https://github.com/microsoft/vscode/pull/324027[#324027])
+* fix: Update PartLayout to include titleArea for improved layout handling
+* fix: Update PartLayout to remove titleArea dependency for improved layout handling
+* fix: update window reference for bottom margin calculation in pane composite part
+* fix(agentHost): gate enhanced GH telemetry on the token rt=1 opt-in
+* fix(agentHost): only emit request.options.tools for main-agent model calls
+* fix(agentHost): source rt/tid from the minted CAPI Copilot token, not the OAuth token
+* fix(serve-web): reject attacker-controlled parentOrigin in webWorkerExtensionHostIframe (link:https://github.com/microsoft/vscode/pull/69[#69])
+* Fixes and improves agentFeedback fixtures (link:https://github.com/microsoft/vscode/pull/324208[#324208])
+* fixes lockfile
+* Focus feedback input after clicking glyph margin add button (link:https://github.com/microsoft/vscode/pull/323686[#323686])
+* Functional & accurate `languageModelToolInvoked` telemetry for Claude & Codex (link:https://github.com/microsoft/vscode/pull/323660[#323660])
+* GA vision in vs code (link:https://github.com/microsoft/vscode/pull/323965[#323965])
+* Group agent-host models in the picker by their upstream provider
+* Guard node_modules cache against missing native optional-dep packages
+* Handle opened and unsaved documents as attachments for Agent Host/Copilot CLI (link:https://github.com/microsoft/vscode/pull/321591[#321591])
+* Hide Local from Continue In list of session types (link:https://github.com/microsoft/vscode/pull/323649[#323649])
+* Hide new-session tours while a modal editor is visible (link:https://github.com/microsoft/vscode/pull/323479[#323479])
+* Hide Tools Marketplace in sessions window
+* Implement BYOK model change events and registry updates in agent host
+* Implement explainability for Auto (link:https://github.com/microsoft/vscode/pull/323759[#323759])
+* implement null implementations for BYOK services in remote agent host
+* In agents window, open browser on secondary side bar by default (instead of modal) (link:https://github.com/microsoft/vscode/pull/321243[#321243])
+* Include Agent Host Copilot in session provider filter (link:https://github.com/microsoft/vscode/pull/323790[#323790])
+* Include proxy config source in telemetry event (link:https://github.com/microsoft/vscode/pull/324056[#324056])
+* inline registration
+* inserting at multi cursors (link:https://github.com/microsoft/vscode/pull/323724[#323724])
+* Make browser permissions "cancel" response immediately deny the pending request(s) (link:https://github.com/microsoft/vscode/pull/323787[#323787])
+* make tours ready for experiment
+* making the quick fix menu remain open when making it appear (link:https://github.com/microsoft/vscode/pull/323847[#323847])
+* mark all ext-contributed models as
+* markdown: repair incomplete streaming links inside bold/lists (link:https://github.com/microsoft/vscode/pull/324317[#324317])
+* Merge pull request #323452 from microsoft/alexr00/awful-newt
+* Migrate `chat.sendElementsToChat.attachImages` to browser settings (link:https://github.com/microsoft/vscode/pull/323628[#323628])
+* Minor cleanup in breadcrumbsWidget to dispose items and fix style formatting (link:https://github.com/microsoft/vscode/pull/323621[#323621])
+* Move Add File as Context action to far right of editor title in sessions window (link:https://github.com/microsoft/vscode/pull/323842[#323842])
+* onboarding: let developerMode bypass experiment gating + document eligibility rules (link:https://github.com/microsoft/vscode/pull/323731[#323731])
+* policy: let native MDM win over server for managed settings (link:https://github.com/microsoft/vscode/pull/323615[#323615])
+* policy: resolve managed settings per-key across delivery channels (link:https://github.com/microsoft/vscode/pull/323780[#323780])
+* Populate turn timings for agent-host providers (link:https://github.com/microsoft/vscode/pull/323779[#323779])
+* Potential fix for pull request finding
+* Potential fix for pull request finding
+* Preserve advanced sandbox network settings (link:https://github.com/microsoft/vscode/pull/323963[#323963])
+* Preserve explicit local chat editor sessions (link:https://github.com/microsoft/vscode/pull/324669[#324669])
+* propagate model list to the agent host
+* Re-add Selection menu to Agents window (link:https://github.com/microsoft/vscode/pull/324072[#324072])
+* Re-enable Codex smoke test + add a fast-fail native-binary pre-check
+* read agent host enablement only at beginning (link:https://github.com/microsoft/vscode/pull/324069[#324069])
+* readding code
+* Record proxy type (link:https://github.com/microsoft/vscode/pull/323585[#323585])
+* Refactor padding styles for header and body in pane view for improved alignment
+* refactor: streamline agent, rule, and skill discovery with Promise.all for improved performance (link:https://github.com/microsoft/vscode/pull/323677[#323677])
+* Reinstate colors of symbol codicons when used in custom tree views (link:https://github.com/microsoft/vscode/pull/320391[#320391])
+* Remove IStorageSourceFilter (link:https://github.com/microsoft/vscode/pull/323480[#323480])
+* Remove last-used session type and agent logic (link:https://github.com/microsoft/vscode/pull/323484[#323484])
+* remove other files
+* Remove tasks and problems tools from Agents window (link:https://github.com/microsoft/vscode/pull/323978[#323978])
+* Remove the system-wide keybindings first-run dialog (link:https://github.com/microsoft/vscode/pull/324045[#324045])
+* Remove toggle automations command (link:https://github.com/microsoft/vscode/pull/324415[#324415])
+* Render addComment feedback tool call as a rich reference in chat (link:https://github.com/microsoft/vscode/pull/323853[#323853])
+* Reopen bulk-closed editors together (link:https://github.com/microsoft/vscode/pull/324026[#324026])
+* Return a useful error to agents when opening a browser page page times out (link:https://github.com/microsoft/vscode/pull/323778[#323778])
+* Revert "a11y: Update placeholder foreground colors in input fields for dark a…"
+* Revert "Improve the local to native and remote to local copy, paste, and DND experience (#320685)" (link:https://github.com/microsoft/vscode/pull/323490[#323490])
+* Revert explorer paste hasResources guard (#323002) on main (link:https://github.com/microsoft/vscode/pull/323885[#323885])
+* Sessions - hide entire CI input banner once a fix is requested (link:https://github.com/microsoft/vscode/pull/323683[#323683])
+* sessions: add browser-style chat tab keybindings (Cmd+T, Cmd+Shift+T, Delete) (link:https://github.com/microsoft/vscode/pull/323794[#323794])
+* sessions: add diagnostics for per-session PR icon polling (link:https://github.com/microsoft/vscode/pull/323868[#323868])
+* sessions: add icon + always-visible placeholder to Pinned section (link:https://github.com/microsoft/vscode/pull/324023[#324023])
+* sessions: add running-subagents status chip above the chat input (link:https://github.com/microsoft/vscode/pull/324222[#324222])
+* sessions: add Session Files section to the Changes view (link:https://github.com/microsoft/vscode/pull/323725[#323725])
+* sessions: add setting to show empty default groups (Pinned, Chats) in sessions list (link:https://github.com/microsoft/vscode/pull/324251[#324251])
+* sessions: add terminals pill to session header meta row (link:https://github.com/microsoft/vscode/pull/323701[#323701])
+* sessions: address CCR feedback on single-pane detail panel (link:https://github.com/microsoft/vscode/pull/324349[#324349])
+* sessions: animate input banner border while an action is running (link:https://github.com/microsoft/vscode/pull/323857[#323857])
+* sessions: collapse Pinned and Chats sections on first open (link:https://github.com/microsoft/vscode/pull/324055[#324055])
+* sessions: fix chat tab ordering in the Agents window (link:https://github.com/microsoft/vscode/pull/323597[#323597])
+* sessions: fix endless spinner in Changes view for non-git folders (link:https://github.com/microsoft/vscode/pull/324132[#324132])
+* sessions: fix PR hover padding and horizontal scrollbar (link:https://github.com/microsoft/vscode/pull/323504[#323504])
+* sessions: fix sessions picker closing immediately on Ctrl+R release (link:https://github.com/microsoft/vscode/pull/323606[#323606])
+* sessions: gate Copilot CLI/Claude agent-host preferences on chat.agentHost.enabled (link:https://github.com/microsoft/vscode/pull/323567[#323567])
+* sessions: hide subagent chats by default, persist closed chats, add chat capabilities (link:https://github.com/microsoft/vscode/pull/324021[#324021])
+* sessions: identify session in worktree delete prompt (link:https://github.com/microsoft/vscode/pull/324237[#324237])
+* sessions: improve subagent 'Open Subagent' pill in Agents window (link:https://github.com/microsoft/vscode/pull/324068[#324068])
+* sessions: keep chat tab bar visible for closed chats and diverged title (link:https://github.com/microsoft/vscode/pull/323789[#323789])
+* sessions: keep group/workspace order across reloads (link:https://github.com/microsoft/vscode/pull/323705[#323705])
+* sessions: keep subagents live in the catalog and reflect their running status in the pill (link:https://github.com/microsoft/vscode/pull/324301[#324301])
+* sessions: keyboard shortcuts for chat actions within a session (link:https://github.com/microsoft/vscode/pull/323630[#323630])
+* sessions: move subagents into the Conversations menu (link:https://github.com/microsoft/vscode/pull/324199[#324199])
+* sessions: only show blocked sessions in non-stable builds (link:https://github.com/microsoft/vscode/pull/324411[#324411])
+* sessions: open the session when using Open in VS Code (link:https://github.com/microsoft/vscode/pull/323900[#323900])
+* sessions: persist closed chats across session switch (link:https://github.com/microsoft/vscode/pull/323429[#323429])
+* sessions: persist Customizations section collapse state across reloads (link:https://github.com/microsoft/vscode/pull/323848[#323848])
+* sessions: persist main chat rename across restore for agent host (link:https://github.com/microsoft/vscode/pull/323785[#323785])
+* sessions: quick chats (workspace-less sessions) in the Agents window (link:https://github.com/microsoft/vscode/pull/323972[#323972])
+* sessions: refine the single-pane detail-panel layout (link:https://github.com/microsoft/vscode/pull/324348[#324348])
+* sessions: rename agent feedback Remove button to Delete and refine tooltips (link:https://github.com/microsoft/vscode/pull/323734[#323734])
+* sessions: reveal new chat session group when created (link:https://github.com/microsoft/vscode/pull/323707[#323707])
+* sessions: scope model and agent selection per chat (link:https://github.com/microsoft/vscode/pull/323744[#323744])
+* sessions: show Accept/Remove buttons for PR review comments in button bar (link:https://github.com/microsoft/vscode/pull/323368[#323368])
+* sessions: show default open-PR icon immediately when a PR is detected (link:https://github.com/microsoft/vscode/pull/323740[#323740])
+* sessions: show file icons in Session Files changes list (link:https://github.com/microsoft/vscode/pull/324053[#324053])
+* sessions: single-pane detail-panel layout for the Agents window (link:https://github.com/microsoft/vscode/pull/324257[#324257])
+* sessions: single-pane layout controller cleanup (link:https://github.com/microsoft/vscode/pull/324410[#324410])
+* sessions: support Multi-Chat in the Claude agent-host harness (link:https://github.com/microsoft/vscode/pull/323625[#323625])
+* sessions: support read-only chats and surface subagents as read-only tabs (link:https://github.com/microsoft/vscode/pull/323960[#323960])
+* sessions: tweak session files widget in changes view (link:https://github.com/microsoft/vscode/pull/324034[#324034])
+* sessions: update changes view file sections (link:https://github.com/microsoft/vscode/pull/324247[#324247])
+* sessions: use default cursor in chat list gutters (link:https://github.com/microsoft/vscode/pull/324185[#324185])
+* Set HTTP_PROXY and HTTPS_PROXY from user / OS config (link:https://github.com/microsoft/vscode/pull/324209[#324209])
+* Showing skill description in chat input is noisy (link:https://github.com/microsoft/vscode/pull/324009[#324009])
+* Simplify session time buckets to Recent and Older (link:https://github.com/microsoft/vscode/pull/323618[#323618])
+* Skills in user dir do not show up in the chat input (link:https://github.com/microsoft/vscode/pull/324030[#324030])
+* Skip Codex session smoke test (link:https://github.com/microsoft/vscode/pull/323867[#323867])
+* Skip flaky test (link:https://github.com/microsoft/vscode/pull/324111[#324111])
+* Streamline update mode configuration and handling (link:https://github.com/microsoft/vscode/pull/323206[#323206])
+* Style override: Add border-radius to update indicator in action bar (link:https://github.com/microsoft/vscode/pull/324231[#324231])
+* Style override: Update badge overflow property and title padding (link:https://github.com/microsoft/vscode/pull/324234[#324234])
+* Style overrides: Add border-radius and padding to terminal tab entries (link:https://github.com/microsoft/vscode/pull/324241[#324241])
+* Style Overrides: Add margin adjustments for right-aligned activity bar in floating panels (link:https://github.com/microsoft/vscode/pull/323442[#323442])
+* Style overrides: Add sash handles style override for improved UI visibility (link:https://github.com/microsoft/vscode/pull/323464[#323464])
+* Style overrides: Add tests and refactor edge ownership logic for layout service (link:https://github.com/microsoft/vscode/pull/323546[#323546])
+* Style Overrides: Adjust padding for activity bar and panel titles (link:https://github.com/microsoft/vscode/pull/323718[#323718])
+* Style overrides: improve scroll shadows (link:https://github.com/microsoft/vscode/pull/324210[#324210])
+* Style overrides: Improve tab height handling and clarity in editor (link:https://github.com/microsoft/vscode/pull/324074[#324074])
+* Style overrides: Remove redundant scroll shadow styles (link:https://github.com/microsoft/vscode/pull/324228[#324228])
+* Style overrides: Update border-radius for editor and sidebar styles (link:https://github.com/microsoft/vscode/pull/324016[#324016])
+* style: Adjust title bar height and padding for better alignment in workbench
+* style: Remove commented-out margin styles for cleaner code
+* style: Remove top margin from activity bar in floating panels for improved alignment
+* style: Update title height in PartLayout and sync comments in padding.css for consistency
+* Support Agent Host session attachments with Copilot CLI events.jsonl (link:https://github.com/microsoft/vscode/pull/323773[#323773])
+* Support line range syntax in Quick Open file paths (link:https://github.com/microsoft/vscode/pull/324318[#324318])
+* Support rednering auto hover in model picker (link:https://github.com/microsoft/vscode/pull/323896[#323896])
+* Support server side powered model warnings (link:https://github.com/microsoft/vscode/pull/323926[#323926])
+* Support system-wide (OS global) keybindings (link:https://github.com/microsoft/vscode/pull/323871[#323871])
+* Support uninstalling extensions from Tools section of Chat Customizations (link:https://github.com/microsoft/vscode/pull/323981[#323981])
+* Surface sessions requiring input in the agents titlebar (link:https://github.com/microsoft/vscode/pull/324203[#324203])
+* Tidy Copilot managed-settings structured table for consistency (link:https://github.com/microsoft/vscode/pull/323613[#323613])
+* Unpin sessions when creating or adding to a group (link:https://github.com/microsoft/vscode/pull/323709[#323709])
+* Update @github/copilot and @github/copilot-sdk to version 1.0.67 and 1.0.5-preview.1 respectively (link:https://github.com/microsoft/vscode/pull/323862[#323862])
+* Update @github/copilot and related dependencies to version 1.0.66-2 (link:https://github.com/microsoft/vscode/pull/323657[#323657])
+* Update @github/copilot-sdk version to 1.0.5 (link:https://github.com/microsoft/vscode/pull/323911[#323911])
+* Update activity bar class for right alignment in floating panels (link:https://github.com/microsoft/vscode/pull/323517[#323517])
+* Update Copilot agent host descriptions (link:https://github.com/microsoft/vscode/pull/323902[#323902])
+* Update distro commit (main) (link:https://github.com/microsoft/vscode/pull/323919[#323919])
+* Update distro commit (main) (link:https://github.com/microsoft/vscode/pull/324135[#324135])
+* Update distro commit to 5b10bb5b3d400cf801a343ebe7ed2e9835df5ab4
+* Update endgame notebook milestones to 1.127.0 (link:https://github.com/microsoft/vscode/pull/323407[#323407])
+* Update floating panel spacing to use --vscode-spacing-size40 (link:https://github.com/microsoft/vscode/pull/323425[#323425])
+* Update migrate tooltip to mention Ollama provider
+* Update scrollbar styles for consistency (link:https://github.com/microsoft/vscode/pull/323441[#323441])
+* Update terminal sticky scroll overlay state when changed (link:https://github.com/microsoft/vscode/pull/323619[#323619])
+* Update xterm.js to 6.1.0-beta.288 (link:https://github.com/microsoft/vscode/pull/323792[#323792])
+* updates rspack * reduces memory usage * loads fixtures from source instead of out
+* Use local icon treatment for Agent Host Copilot (link:https://github.com/microsoft/vscode/pull/324281[#324281])
+* Warn when changing model/options mid-session breaks the prompt cache (link:https://github.com/microsoft/vscode/pull/323594[#323594])
+* Zero-pad percent-encoding for code points below 0x10 in UriTemplate (link:https://github.com/microsoft/vscode/pull/323012[#323012])
+// end::core-entries[]

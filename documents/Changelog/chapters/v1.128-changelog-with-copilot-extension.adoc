@@ -1,0 +1,59 @@
+= VS Code 1.128 Changelog (Full Upstream - includes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.128` into
+`release/1.127`, covering the complete upstream change set, split into the
+core/workbench changes (also applied to this fork) and the changes scoped to
+the `extensions/copilot` built-in extension (NOT applied to this fork - see
+link:v1.128-changelog-without-copilot-extension.adoc[the fork changelog] for
+what actually landed here). Each entry links to the originating pull request
+on https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+include::v1.128-changelog-without-copilot-extension.adoc[tag=core-entries]
+
+== GitHub Copilot Extension Changes (`extensions/copilot`, not applied to this fork)
+
+* [cherry-pick] Include request UUID in completion feedback (fix empty telemetry section) (link:https://github.com/microsoft/vscode/pull/324708[#324708])
+* [cherry-pick] Skip for now the sanity checks
+* [cherry-pick] Skip prompt categorization for BYOK models
+* [release/1.128] Update GPT-5.6 model family detection (link:https://github.com/microsoft/vscode/pull/324658[#324658])
+* Add handling for truncated responses in CopilotLanguageModelWrapper
+* add kimi prompt
+* Add Responses API cache control markers (link:https://github.com/microsoft/vscode/pull/321850[#321850])
+* Add VSC model E prompt with keep_compact instructions (link:https://github.com/microsoft/vscode/pull/323803[#323803])
+* Add zero data retention configuration and tests for OpenAI provider
+* address ccr
+* Agent Host changes for agents/investigate-unit-test-failure-root-cause-898cd05d
+* Allow hidden advanced settings to respsect workspace trust (link:https://github.com/microsoft/vscode/pull/67[#67])
+* Apply suggestions from code review
+* Auto mode: guard 'Routed to' label matches served model
+* Auto mode: send router's chosen_model, not candidate_models[0]
+* build(deps): bump js-yaml and @secretlint/formatter in /extensions/copilot (link:https://github.com/microsoft/vscode/pull/323529[#323529])
+* build(deps): bump markdown-it from 14.1.1 to 14.2.0 in /extensions/copilot (link:https://github.com/microsoft/vscode/pull/321789[#321789])
+* build(deps): bump protobufjs, @opentelemetry/exporter-logs-otlp-grpc, @opentelemetry/exporter-logs-otlp-http, @opentelemetry/exporter-logs-otlp-proto, @opentelemetry/exporter-metrics-otlp-grpc, @opentelemetry/exporter-metrics-otlp-http, @opentelemetry/exporter-metrics-otlp-proto, @opentelemetry/exporter-trace-otlp-grpc, @opentelemetry/exporter-trace-otlp-http and @opentelemetry/exporter-trace-otlp-proto in /extensions/copilot (link:https://github.com/microsoft/vscode/pull/323447[#323447])
+* chat: support custom endpoint model options
+* chat: test custom endpoint model options
+* copilot: force temperature=1 and top_p=0.95 for Kimi models
+* Disable Responses API reasoning summaries (link:https://github.com/microsoft/vscode/pull/323639[#323639])
+* Disable semantic_search on BYOK/custom endpoints (link:https://github.com/microsoft/vscode/pull/323605[#323605])
+* Enhance telemetry for FindTextInFilesTool (link:https://github.com/microsoft/vscode/pull/323737[#323737])
+* Enhance telemetry for findTextInFilesTool with requested max results (link:https://github.com/microsoft/vscode/pull/323892[#323892])
+* Fix Copilot sanity tests (link:https://github.com/microsoft/vscode/pull/323721[#323721])
+* Fix error handling in OpenAIResponsesProcessor to return terminal ServerError completion
+* fix: improve user prompt handling by ignoring non-text content and adding fallback options (link:https://github.com/microsoft/vscode/pull/324426[#324426])
+* Gate prompt cache breakpoints behind exp flag (link:https://github.com/microsoft/vscode/pull/324089[#324089])
+* Make grep the new default search tool output format (link:https://github.com/microsoft/vscode/pull/324186[#324186])
+* Make max results configurable (link:https://github.com/microsoft/vscode/pull/323729[#323729])
+* nes-datagen: generate training data from continuous recordings (link:https://github.com/microsoft/vscode/pull/323855[#323855])
+* NES: experiment-driven global token budget for the inline-edits prompt (link:https://github.com/microsoft/vscode/pull/323948[#323948])
+* Only show completion feedback command for paid users (link:https://github.com/microsoft/vscode/pull/324586[#324586])
+* Prompt update for gpt-5.6 (link:https://github.com/microsoft/vscode/pull/324144[#324144])
+* Refactoring and prompts update (link:https://github.com/microsoft/vscode/pull/323827[#323827])
+* Rename capi-oauth secret (link:https://github.com/microsoft/vscode/pull/323667[#323667])
+* Task API auth fix (link:https://github.com/microsoft/vscode/pull/323951[#323951])
+* use the right edit tool
