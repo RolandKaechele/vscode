@@ -11,6 +11,12 @@ release branches. Each release provides two variants:
 * *full upstream* — the complete upstream change set, including the
   `extensions/copilot`-scoped changes that were intentionally left out.
 
+== 1.130
+
+include::chapters/v1.130-changelog-without-copilot-extension.adoc[leveloffset=+2]
+
+include::chapters/v1.130-changelog-with-copilot-extension.adoc[leveloffset=+2]
+
 == 1.129
 
 include::chapters/v1.129-changelog-without-copilot-extension.adoc[leveloffset=+2]

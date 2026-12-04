@@ -1,0 +1,37 @@
+= VS Code 1.130 Changelog (Full Upstream - includes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.130` into
+`release/1.129`, covering the complete upstream change set, split into the
+core/workbench changes (also applied to this fork) and the changes scoped to
+the `extensions/copilot` built-in extension (NOT applied to this fork - see
+link:v1.130-changelog-without-copilot-extension.adoc[the fork changelog] for
+what actually landed here). Each entry links to the originating pull request
+on https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+include::v1.130-changelog-without-copilot-extension.adoc[tag=core-entries]
+
+== GitHub Copilot Extension Changes (`extensions/copilot`, not applied to this fork)
+
+* [cherry-pick] NES: split open-tab vs related-file neighbor context (link:https://github.com/microsoft/vscode/pull/326741[#326741])
+* Add assignment context to websocket path (link:https://github.com/microsoft/vscode/pull/326267[#326267])
+* Apply gemini prompt update to all except gemini-3-flash and gemini-2.5 (link:https://github.com/microsoft/vscode/pull/324830[#324830])
+* chat: normalize tool call IDs across model switches (link:https://github.com/microsoft/vscode/pull/325813[#325813])
+* Check for expected content (link:https://github.com/microsoft/vscode/pull/325100[#325100])
+* Cloud sessions v2: forward-compat guard for isActiveTaskState (link:https://github.com/microsoft/vscode/pull/325372[#325372])
+* Fix BYOK Anthropic endpoints sending PDFs as image blocks (link:https://github.com/microsoft/vscode/pull/324960[#324960])
+* Fix deprecation warnings for internal Copilot settings (link:https://github.com/microsoft/vscode/pull/326336[#326336])
+* Fix inline edit cache telemetry attribution
+* Honor reasoning effort for Gemini (link:https://github.com/microsoft/vscode/pull/325713[#325713])
+* Improve error message for unconfigured BYOK utility model
+* Potential fix for pull request finding
+* Potential fix for pull request finding
+* Preserve BYOK state after conversation summaries (link:https://github.com/microsoft/vscode/pull/325905[#325905])
+* Remove gating for search subagent with GPT/Anthropic  (link:https://github.com/microsoft/vscode/pull/325806[#325806])
+* Support additional capabilities for grok based on benchmark (link:https://github.com/microsoft/vscode/pull/325858[#325858])
+* Telemetry: Chunk diffsJSON across multiple telemetry columns to avoid  truncation (link:https://github.com/microsoft/vscode/pull/325903[#325903])
