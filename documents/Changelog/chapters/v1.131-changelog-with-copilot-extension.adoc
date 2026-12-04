@@ -1,0 +1,45 @@
+= VS Code 1.131 Changelog (Full Upstream - includes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.131` into
+`release/1.130`, covering the complete upstream change set, split into the
+core/workbench changes (also applied to this fork) and the changes scoped to
+the `extensions/copilot` built-in extension (NOT applied to this fork - see
+link:v1.131-changelog-without-copilot-extension.adoc[the fork changelog] for
+what actually landed here). Each entry links to the originating pull request
+on https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+include::v1.131-changelog-without-copilot-extension.adoc[tag=core-entries]
+
+== GitHub Copilot Extension Changes (`extensions/copilot`, not applied to this fork)
+
+* [cherry-pick] Don't replay a signed thinking block onto rounds that never had one (link:https://github.com/microsoft/vscode/pull/327748[#327748])
+* Add Claude Opus 5 system prompt (link:https://github.com/microsoft/vscode/pull/327410[#327410])
+* Add experimental setting to disable the semantic_search tool (link:https://github.com/microsoft/vscode/pull/327245[#327245])
+* Add getEndpoint non-proxy resolution tests for search subagent
+* Add Kimi K3 biosecurity policy for Copilot Chat recovery (link:https://github.com/microsoft/vscode/pull/328182[#328182])
+* Add Kimi K3 prompt support (link:https://github.com/microsoft/vscode/pull/327313[#327313])
+* Add low verbosity for GPT-5.6 responses (link:https://github.com/microsoft/vscode/pull/326733[#326733])
+* Bump shell-quote from 1.8.4 to 1.10.0 in /extensions/copilot/chat-lib (link:https://github.com/microsoft/vscode/pull/327236[#327236])
+* Change the default max result to 100
+* chore: reference new vault (link:https://github.com/microsoft/vscode/pull/325690[#325690])
+* Fix apply_patch prompt instructions (link:https://github.com/microsoft/vscode/pull/327223[#327223])
+* Fix Kimi K3 release model handling (link:https://github.com/microsoft/vscode/pull/327781[#327781])
+* fix: prefer unpacked node_modules for native binaries (link:https://github.com/microsoft/vscode/pull/327302[#327302])
+* Localize Copilot setting deprecation message
+* Make websockets model aware (link:https://github.com/microsoft/vscode/pull/327160[#327160])
+* nes: fix: NES cached suggestion not shown after rebasing over user indentation (link:https://github.com/microsoft/vscode/pull/326537[#326537])
+* NES: split open-tab vs related-file neighbor context (link:https://github.com/microsoft/vscode/pull/326626[#326626])
+* Notebook tools added without being enabled by the user (link:https://github.com/microsoft/vscode/pull/326780[#326780])
+* Remove informational trace logs in execution subagent getEndpoint
+* Resolve execution subagent model by exact id before family fallback
+* Resolve search subagent model by exact id before family fallback
+* Revert Kimi-K3 system prompt changes (link:https://github.com/microsoft/vscode/pull/328257[#328257])
+* Show all cloud sessions in the agents window regardless of active repo (link:https://github.com/microsoft/vscode/pull/326747[#326747])
+* Update default in code.
+* Use schema deprecation messages for Copilot settings
