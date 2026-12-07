@@ -6,6 +6,7 @@
 import { RunOnceScheduler, SequencerByKey } from '../../../base/common/async.js';
 import { CancellationTokenSource } from '../../../base/common/cancellation.js';
 import { structuralEquals } from '../../../base/common/equals.js';
+import { Emitter, Event } from '../../../base/common/event.js';
 import { Disposable, DisposableMap, DisposableStore, MutableDisposable, toDisposable } from '../../../base/common/lifecycle.js';
 import { autorun } from '../../../base/common/observable.js';
 import { URI } from '../../../base/common/uri.js';
@@ -14,12 +15,13 @@ import { IGitHubService } from '../../github/common/githubService.js';
 import { PullRequestRef, PullRequestSnapshot, PullRequestSubscription } from '../../github/common/githubPullRequestService.js';
 import { GitHubRequestError } from '../../github/common/githubTransport.js';
 import { ILogService } from '../../log/common/log.js';
-import { AgentMergeAction, AgentMergeConfigKey, AgentMergeConfiguration, AgentMergePromptContext, AgentMergeSessionState, agentMergeRootConfigSchema, defaultAgentMergeConfiguration, evaluateAgentMerge, readAgentMergeSessionState, resolveAgentMergeConfiguration } from '../common/agentMerge.js';
+import { AgentMergeConfigKey, AgentMergeConfiguration, AgentMergePromptContext, AgentMergeRepairAction, AgentMergeSessionState, AgentMergeTarget, agentMergeGateFragments, agentMergeRootConfigSchema, defaultAgentMergeConfiguration, evaluateAgentMerge, readAgentMergeSessionState, resolveAgentMergeConfiguration } from '../common/agentMerge.js';
 import { IAgentHostGitStateService } from '../common/agentHostGitStateService.js';
+import { deriveGitHubEndpoints } from '../common/githubEndpoints.js';
 import { SessionConfigKey } from '../common/sessionConfigKeys.js';
 import { ActionType } from '../common/state/protocol/common/actions.js';
 import { AuthRequiredReason } from '../common/state/sessionActions.js';
-import { getSessionRelatedPullRequestUrls, isAhpChatChannel, isSessionStatusArchived, parseRequiredSessionUriFromChatUri, readSessionGitHubState, readSessionGitState, SessionLifecycle, TurnState } from '../common/state/sessionState.js';
+import { getSessionRelatedPullRequestUrls, isAhpChatChannel, isSessionStatusArchived, needsSessionGitStateRefresh, parseRequiredSessionUriFromChatUri, readSessionGitHubState, readSessionGitState, SessionLifecycle, TurnState } from '../common/state/sessionState.js';
 import { IAgentConfigurationService } from './agentConfigurationService.js';
 import { IAgentHostGitHubEndpointService } from './agentHostGitHubEndpointService.js';
 import { AgentHostStateManager, IAgentHostStateManager } from './agentHostStateManager.js';
@@ -27,12 +29,16 @@ import { IAgentMergeTurnContext } from './agentMergeTools.js';
 
 const snapshotDebounce = 30_000;
 const backstopInterval = 10 * 60_000;
-const maximumPromptCommentLength = 2_000;
 const maximumRepeatedPromptCount = 3;
 const maximumTotalPromptCount = 6;
+/** How long one unchanged indeterminate cause may persist before Agent Merge gives up. */
+const maximumIndeterminateDuration = 30 * 60_000;
+/** How long a gap between indeterminate observations may be before the budget window restarts. */
+const indeterminateObservationGap = 2 * backstopInterval;
 
-interface IAgentMergeControllerOptions {
+export interface IAgentMergeControllerOptions {
 	readonly startTurn: (session: string, turnId: string, prompt: string) => boolean;
+	readonly cancelTurn: (session: string, turnId: string) => void;
 	readonly getAutonomousSessionConfig: (session: string, config: Readonly<Record<string, unknown>>) => Record<string, unknown> | undefined;
 }
 
@@ -45,6 +51,17 @@ class AgentMergeRuntime extends Disposable {
 	readonly evaluationScheduler: RunOnceScheduler;
 	readonly backstopScheduler: RunOnceScheduler;
 	ref: PullRequestRef | undefined;
+	/**
+	 * Whether this runtime already tried to recompute git state that reported
+	 * no usable branch. Caps that repair at one git call per runtime so a
+	 * checkout that can never report a branch does not spawn one on every
+	 * backstop.
+	 */
+	didRefreshForMissingBranch = false;
+	/** The unchanged indeterminate cause being timed out, if any. */
+	indeterminate: { readonly cause: string; readonly since: number; observedAt: number } | undefined;
+	/** The refused fragment a credential was last requested for, if any. */
+	reportedCredentialFailure: string | undefined;
 
 	constructor(
 		readonly session: string,
@@ -63,6 +80,13 @@ export class AgentMergeController extends Disposable {
 	private readonly _runtimes = this._register(new DisposableMap<string, AgentMergeRuntime>());
 	private readonly _evaluations = new SequencerByKey<string>();
 	private readonly _activeTurns = new Map<string, IAgentMergeTurnContext>();
+
+	private readonly _onDidReleaseHold = this._register(new Emitter<string>());
+	/** Fires when Agent Merge stops holding a session, so the host can re-arm its idle release. */
+	readonly onDidReleaseHold: Event<string> = this._onDidReleaseHold.event;
+
+	/** Sessions kept resident so their monitoring survives with no client subscriber. */
+	private readonly _heldSessions = new Set<string>();
 
 	constructor(
 		private readonly _options: IAgentMergeControllerOptions,
@@ -114,6 +138,15 @@ export class AgentMergeController extends Disposable {
 		return this._isFeatureEnabled();
 	}
 
+	/**
+	 * Whether Agent Merge is keeping `session` resident. The host consults this
+	 * before releasing an idle session, and re-arms that release when
+	 * {@link onDidReleaseHold} reports the hold has ended.
+	 */
+	holdsSession(session: string): boolean {
+		return this._heldSessions.has(session);
+	}
+
 	onSessionAvailable(session: string): void {
 		this._logService.trace(`[AgentMergeController] Session available: session=${session}`);
 		this._syncSession(session);
@@ -128,7 +161,53 @@ export class AgentMergeController extends Disposable {
 		return context;
 	}
 
+	/**
+	 * Whether monitoring needs `session` in memory. Persisted enablement counts
+	 * even before a runtime starts, so a restore is not evicted out from under
+	 * the runtime that is about to claim it.
+	 */
+	private _shouldHoldSession(session: string): boolean {
+		if (this._runtimes.has(session)) {
+			return true;
+		}
+		if (!this._isFeatureEnabled()) {
+			return false;
+		}
+		const state = this._stateManager.getSessionState(session);
+		if (!state || isSessionStatusArchived(state.status)) {
+			return false;
+		}
+		return readAgentMergeSessionState(state.config?.values)?.enabled === true;
+	}
+
+	/**
+	 * Recomputes the hold after a state transition. Tracking it here — rather
+	 * than lazily when the host happens to ask — keeps the answer correct for a
+	 * session the host has never had reason to evict.
+	 */
+	private _updateHold(session: string): void {
+		const shouldHold = this._shouldHoldSession(session);
+		if (shouldHold === this._heldSessions.has(session)) {
+			return;
+		}
+		if (shouldHold) {
+			this._heldSessions.add(session);
+			return;
+		}
+		this._heldSessions.delete(session);
+		this._logService.debug(`[AgentMergeController] Released session hold: session=${session}`);
+		this._onDidReleaseHold.fire(session);
+	}
+
 	private _syncSession(session: string): void {
+		try {
+			this._doSyncSession(session);
+		} finally {
+			this._updateHold(session);
+		}
+	}
+
+	private _doSyncSession(session: string): void {
 		const state = this._stateManager.getSessionState(session);
 		const agentMerge = readAgentMergeSessionState(state?.config?.values);
 		if (!state || !agentMerge?.enabled) {
@@ -162,7 +241,11 @@ export class AgentMergeController extends Disposable {
 			this._stopRuntime(session);
 			return;
 		}
-		this._ensureInjectedConfiguration(session, agentMerge);
+		// Widening approvals mid-turn would hand extra capability to a turn this
+		// controller does not own, so injection waits for an idle session.
+		if (!this._stateManager.hasActiveTurn(session)) {
+			this._reconcileInjectedConfiguration(session, agentMerge);
+		}
 		let runtime = this._runtimes.get(session);
 		if (!runtime) {
 			runtime = new AgentMergeRuntime(session, () => this._queueEvaluation(session));
@@ -176,25 +259,44 @@ export class AgentMergeController extends Disposable {
 		return this._configurationService.getRootValue(agentMergeRootConfigSchema, AgentMergeConfigKey.Enabled) ?? false;
 	}
 
-	private _ensureInjectedConfiguration(session: string, agentMerge: AgentMergeSessionState): void {
-		if (agentMerge.injectedConfiguration) {
-			return;
-		}
+	/**
+	 * Applies the provider's current autonomous configuration, recomputing it every
+	 * cycle so a tightened managed policy revokes elevated approvals it previously
+	 * granted. The originally observed user values are preserved for restore.
+	 */
+	private _reconcileInjectedConfiguration(session: string, agentMerge: AgentMergeSessionState): void {
 		const values = this._configurationService.getSessionConfigValues(session) ?? {};
-		const applied = this._options.getAutonomousSessionConfig(session, values);
-		if (!applied || Object.keys(applied).length === 0) {
+		const injected = agentMerge.injectedConfiguration;
+		const applied = this._options.getAutonomousSessionConfig(session, values) ?? {};
+		if (!injected && Object.keys(applied).length === 0) {
 			this._logService.debug(`[AgentMergeController] Provider did not select autonomous session configuration: session=${session}`);
 			return;
 		}
+
 		const previous: Record<string, unknown> = {};
-		for (const key of Object.keys(applied)) {
-			previous[key] = values[key];
+		const patch: Record<string, unknown> = {};
+		for (const [key, value] of Object.entries(applied)) {
+			previous[key] = injected && Object.hasOwn(injected.previous, key) ? injected.previous[key] : values[key];
+			if (!structuralEquals(values[key], value)) {
+				patch[key] = value;
+			}
 		}
-		const injectedConfiguration = { previous, applied };
-		this._logService.info(`[AgentMergeController] Applying provider-selected autonomous session configuration: session=${session}, keys=${Object.keys(applied).sort().join(',')}`);
+		// A key the provider no longer selects (e.g. policy revoked it) is rolled
+		// back, but only while it still holds the value this controller applied.
+		for (const [key, appliedValue] of Object.entries(injected?.applied ?? {})) {
+			if (!Object.hasOwn(applied, key) && structuralEquals(values[key], appliedValue)) {
+				patch[key] = injected!.previous[key];
+			}
+		}
+
+		const nextInjected = Object.keys(applied).length > 0 ? { previous, applied } : undefined;
+		if (Object.keys(patch).length === 0 && structuralEquals(injected, nextInjected)) {
+			return;
+		}
+		this._logService.info(`[AgentMergeController] Reconciled autonomous session configuration: session=${session}, applied=${Object.keys(applied).sort().join(',') || 'none'}, changed=${Object.keys(patch).sort().join(',') || 'none'}`);
 		this._configurationService.updateSessionConfig(session, {
-			[SessionConfigKey.AgentMergeController]: toControllerState(agentMerge, { injectedConfiguration }),
-			...applied,
+			[SessionConfigKey.AgentMergeController]: toControllerState(agentMerge, { injectedConfiguration: nextInjected }),
+			...patch,
 		});
 	}
 
@@ -231,11 +333,8 @@ export class AgentMergeController extends Disposable {
 					this._logService.trace(`[AgentMergeController] Evaluation stopped with disposed runtime: session=${session}`);
 					return;
 				}
-				if (error instanceof GitHubRequestError && error.kind === 'authentication') {
-					this._stateManager.emitAuthRequired({
-						resource: this._gitHubEndpointService.getRepoResource(),
-						reason: AuthRequiredReason.Required,
-					});
+				if (error instanceof GitHubRequestError && (error.kind === 'authentication' || error.kind === 'authorization')) {
+					this._requestGitHubAuthorization(session, error.kind, error.message);
 				}
 				this._logService.error(error, `[AgentMergeController] Evaluation failed: session=${session}, kind=${githubErrorKind(error)}`);
 				this._runtimes.get(session)?.backstopScheduler.schedule();
@@ -250,8 +349,10 @@ export class AgentMergeController extends Disposable {
 		if (!runtime || !state || !agentMerge?.enabled || this._stateManager.hasActiveTurn(session)) {
 			return;
 		}
-		const gitState = readSessionGitState(state._meta);
-		const branchName = gitState?.branchName;
+		const branchName = await this._resolveCurrentBranch(session, runtime, state);
+		if (!this._isCurrentRuntime(session, runtime)) {
+			return;
+		}
 		if (!branchName) {
 			this._logService.trace(`[AgentMergeController] Waiting for a current branch: session=${session}`);
 			runtime.backstopScheduler.schedule();
@@ -306,6 +407,10 @@ export class AgentMergeController extends Disposable {
 		if (!this._isCurrentRuntime(session, runtime)) {
 			return;
 		}
+		if (!ref) {
+			this._disable(session, agentMerge, 'the bound pull request belongs to a different GitHub host than the signed-in account');
+			return;
+		}
 		const subscription = await this._ensureSubscription(session, runtime, ref);
 		if (!subscription || !this._isCurrentRuntime(session, runtime)) {
 			return;
@@ -314,8 +419,17 @@ export class AgentMergeController extends Disposable {
 		const configuration = this._getConfiguration(agentMerge);
 		const gate = evaluateAgentMerge(snapshot, configuration, target.commentWatermark);
 		this._logGateResult(session, gate);
+		if (gate.kind !== 'indeterminate') {
+			runtime.indeterminate = undefined;
+			runtime.reportedCredentialFailure = undefined;
+		}
 		switch (gate.kind) {
 			case 'indeterminate':
+				this._reportBlockedCredential(session, runtime, snapshot);
+				if (this._isIndeterminateBudgetExhausted(session, runtime, gate.cause)) {
+					this._disable(session, agentMerge, `the pull request state could not be evaluated for ${Math.round(maximumIndeterminateDuration / 60_000)} minutes: ${gate.reason}`);
+					return;
+				}
 				runtime.backstopScheduler.schedule();
 				return;
 			case 'terminal':
@@ -355,9 +469,10 @@ export class AgentMergeController extends Disposable {
 					commentWatermark: gate.context.commentWatermark,
 				};
 				if (!this._isCurrentRuntime(session, runtime)
+					|| !this._isTargetStillCurrent(session, target)
 					|| this._stateManager.hasActiveTurn(session)
 					|| !this._options.startTurn(session, turnId, buildAgentMergePrompt(gate.actions, gate.context))) {
-					this._logService.debug(`[AgentMergeController] Repair turn was not claimed because the session became busy or stopped: session=${session}`);
+					this._logService.debug(`[AgentMergeController] Repair turn was not claimed because the session became busy, retargeted, or stopped: session=${session}`);
 					runtime.backstopScheduler.schedule();
 					return;
 				}
@@ -387,9 +502,55 @@ export class AgentMergeController extends Disposable {
 		}
 	}
 
-	private async _resolveRef(parsed: { readonly owner: string; readonly repo: string; readonly number: number }, signal: AbortSignal): Promise<PullRequestRef> {
+	/**
+	 * Resolves the branch Agent Merge should act on, repairing session git
+	 * state that does not report one.
+	 *
+	 * A failed git probe can leave persisted git state without a branch. The
+	 * refresh that would repair it normally rides along with a client watching
+	 * the session or an edit landing in the worktree, and neither happens for a
+	 * session this controller is holding resident on its own. Every later step
+	 * — binding the pull request, subscribing to it, acting on its feedback —
+	 * is gated on the branch, so without this the session idles on the backstop
+	 * indefinitely and Agent Merge silently never runs.
+	 *
+	 * A detached `HEAD` is excluded: it reports no branch by design, so
+	 * refreshing would never produce one. The attempt is capped at once per
+	 * runtime regardless, so any other checkout that cannot report a branch
+	 * costs a single git call rather than one per backstop.
+	 */
+	private async _resolveCurrentBranch(session: string, runtime: AgentMergeRuntime, state: NonNullable<ReturnType<AgentHostStateManager['getSessionState']>>): Promise<string | undefined> {
+		const gitState = readSessionGitState(state._meta);
+		if (gitState?.branchName) {
+			return gitState.branchName;
+		}
+		if (runtime.didRefreshForMissingBranch || !needsSessionGitStateRefresh(gitState)) {
+			return undefined;
+		}
+		runtime.didRefreshForMissingBranch = true;
+		this._logService.debug(`[AgentMergeController] Refreshing git state because the session reports no branch: session=${session}`);
+		await this._gitStateService.refreshSessionGitState(session, state.workingDirectories?.[0] ? URI.parse(state.workingDirectories[0]) : undefined);
+		if (!this._isCurrentRuntime(session, runtime)) {
+			return undefined;
+		}
+		const refreshed = readSessionGitState(this._stateManager.getSessionState(session)?._meta)?.branchName;
+		if (refreshed) {
+			this._logService.info(`[AgentMergeController] Recovered the session branch after refreshing git state: session=${session}`);
+		} else {
+			this._logService.warn(`[AgentMergeController] Session still reports no branch after refreshing git state: session=${session}`);
+		}
+		return refreshed;
+	}
+
+	private async _resolveRef(parsed: IParsedPullRequestUrl, signal: AbortSignal): Promise<PullRequestRef | undefined> {
 		const credential = await this._gitHubService.credentials.getCredential(signal);
-		return { ...credential.account, ...parsed };
+		// The bound pull request URL carries its own host: after a restore or an
+		// endpoint switch the same owner/repo/number can name a different GitHub
+		// instance, which must never be acted on with this account's credential.
+		if (credential.account.host.toLowerCase() !== parsed.apiHost.toLowerCase()) {
+			return undefined;
+		}
+		return { ...credential.account, owner: parsed.owner, repo: parsed.repo, number: parsed.number };
 	}
 
 	private async _ensureSubscription(session: string, runtime: AgentMergeRuntime, ref: PullRequestRef): Promise<PullRequestSubscription | undefined> {
@@ -452,10 +613,31 @@ export class AgentMergeController extends Disposable {
 
 	private _canRepairFork(snapshot: PullRequestSnapshot): boolean {
 		const core = snapshot.core.value;
-		if (!core?.headRepositoryNameWithOwner || core.headRepositoryNameWithOwner.toLowerCase() === core.repositoryNameWithOwner.toLowerCase()) {
+		if (!core) {
+			return false;
+		}
+		if (!core.headRepositoryNameWithOwner) {
+			// Without head provenance the host cannot establish whether pushes to the
+			// pull request branch are permitted, so it waits for complete state.
+			return false;
+		}
+		if (core.headRepositoryNameWithOwner.toLowerCase() === core.repositoryNameWithOwner.toLowerCase()) {
 			return true;
 		}
 		return core.maintainerCanModify === true;
+	}
+
+	/** Whether the session still sits on the branch and pull request this run was authorized for. */
+	private _isTargetStillCurrent(session: string, target: AgentMergeTarget): boolean {
+		const state = this._stateManager.getSessionState(session);
+		if (!this._hasTargetBranch(state, target.branchName)) {
+			return false;
+		}
+		if (!target.pullRequestUrl) {
+			return true;
+		}
+		const pullRequestUrl = getSessionRelatedPullRequestUrls(readSessionGitHubState(state?._meta))[0];
+		return !pullRequestUrl || pullRequestUrl.toLowerCase() === target.pullRequestUrl.toLowerCase();
 	}
 
 	private async _merge(session: string, runtime: AgentMergeRuntime, ref: PullRequestRef, snapshot: PullRequestSnapshot, configuration: AgentMergeConfiguration, agentMerge: AgentMergeSessionState): Promise<void> {
@@ -467,11 +649,31 @@ export class AgentMergeController extends Disposable {
 		}
 		const preparation = await this._gitHubService.mutations.prepareMerge(ref, headSha, runtime.abortController.signal);
 		this._logService.debug(`[AgentMergeController] Native merge preparation completed: session=${session}`);
-		if (!this._isCurrentRuntime(session, runtime) || this._stateManager.hasActiveTurn(session) || !this._hasTargetBranch(this._stateManager.getSessionState(session), agentMerge.target!.branchName)) {
+		if (!this._isCurrentRuntime(session, runtime) || this._stateManager.hasActiveTurn(session)) {
 			runtime.backstopScheduler.schedule();
 			return;
 		}
-		const freshGate = evaluateAgentMerge(preparation.snapshot, configuration, agentMerge.target!.commentWatermark);
+		// Authorization can be withdrawn while preparation is in flight, so the
+		// merge is re-authorized against live state rather than the captured copy.
+		const currentState = readAgentMergeSessionState(this._stateManager.getSessionState(session)?.config?.values);
+		const currentTarget = currentState?.target;
+		if (!currentState?.enabled
+			|| !currentTarget
+			|| !this._isTargetStillCurrent(session, currentTarget)
+			|| currentTarget.pullRequestUrl !== agentMerge.target?.pullRequestUrl) {
+			this._logService.info(`[AgentMergeController] Native merge abandoned because authorization or target changed: session=${session}`);
+			runtime.backstopScheduler.schedule();
+			return;
+		}
+		const currentConfiguration = this._getConfiguration(currentState);
+		if (!currentConfiguration.mergePullRequest) {
+			this._logService.info(`[AgentMergeController] Native merge abandoned because automatic merge was switched off: session=${session}`);
+			runtime.backstopScheduler.schedule();
+			return;
+		}
+		// `prepareMerge` captures an authoritative snapshot of every fragment the gate
+		// reads, with top-level comments refreshed last, so it is re-evaluated as-is.
+		const freshGate = evaluateAgentMerge(preparation.snapshot, currentConfiguration, currentTarget.commentWatermark);
 		if (freshGate.kind !== 'merge') {
 			this._logService.info(`[AgentMergeController] Native merge aborted after fresh readiness check: session=${session}, outcome=${freshGate.kind}`);
 			this._schedule(session, 0);
@@ -479,7 +681,7 @@ export class AgentMergeController extends Disposable {
 		}
 		const authorization = {
 			confirmed: true as const,
-			authorizationId: `${agentMerge.target!.enabledAt}:${agentMerge.target!.pullRequestUrl}`,
+			authorizationId: `${currentTarget.enabledAt}:${currentTarget.pullRequestUrl}`,
 		};
 		if (preparation.snapshot.mergeability.value!.mergeQueueRequired) {
 			const result = await this._gitHubService.mutations.enqueue(preparation, authorization, runtime.abortController.signal);
@@ -487,7 +689,7 @@ export class AgentMergeController extends Disposable {
 			runtime.backstopScheduler.schedule();
 			return;
 		}
-		const method = resolveMergeMethod(configuration.mergeMethod, preparation.snapshot.mergeability.value!.allowedMergeMethods);
+		const method = resolveMergeMethod(currentConfiguration.mergeMethod, preparation.snapshot.mergeability.value!.allowedMergeMethods);
 		if (!method) {
 			this._logService.warn(`[AgentMergeController] No allowed merge method is available for ${session}`);
 			runtime.backstopScheduler.schedule();
@@ -495,7 +697,7 @@ export class AgentMergeController extends Disposable {
 		}
 		const result = await this._gitHubService.mutations.merge(preparation, { method, authorization }, runtime.abortController.signal);
 		this._logService.info(`[AgentMergeController] Pull request merged natively: session=${session}, method=${method}, outcome=${result.outcome}`);
-		this._disable(session, agentMerge, 'the pull request was merged');
+		this._disable(session, currentState, 'the pull request was merged');
 	}
 
 	private async _completeTurn(session: string): Promise<void> {
@@ -563,15 +765,87 @@ export class AgentMergeController extends Disposable {
 	}
 
 	private _stopRuntime(session: string): void {
-		this._activeTurns.delete(session);
+		// A repair turn started by this controller must not keep running with the
+		// elevated capabilities that Agent Merge granted it.
+		const context = this._activeTurns.get(session);
+		if (context) {
+			this._activeTurns.delete(session);
+			if (this._stateManager.getSessionState(session)?.activeTurn?.id === context.turnId) {
+				this._logService.info(`[AgentMergeController] Cancelling repair turn because Agent Merge stopped: session=${session}, turn=${context.turnId}`);
+				this._options.cancelTurn(session, context.turnId);
+			}
+		}
 		if (this._runtimes.has(session)) {
 			this._runtimes.deleteAndDispose(session);
 			this._logService.debug(`[AgentMergeController] Disposed session runtime: session=${session}`);
 		}
+		// Also reached directly when the session is removed from state, which
+		// does not go through `_syncSession`.
+		this._updateHold(session);
 	}
 
 	private _hasTargetBranch(state: ReturnType<AgentHostStateManager['getSessionState']>, branchName: string): boolean {
 		return readSessionGitState(state?._meta)?.branchName === branchName;
+	}
+
+	/** Resolves the organization owning the bound pull request, for diagnostics. */
+	private _organizationForSession(session: string): string | undefined {
+		const state = this._stateManager.getSessionState(session);
+		const pullRequestUrl = readAgentMergeSessionState(state?.config?.values)?.target?.pullRequestUrl;
+		return pullRequestUrl ? parsePullRequestUrl(pullRequestUrl)?.owner : undefined;
+	}
+
+	/**
+	 * Asks the client for a credential that can read the bound pull request,
+	 * naming the organization to authorize when GitHub reports SAML enforcement.
+	 */
+	private _requestGitHubAuthorization(session: string, kind: 'authentication' | 'authorization', message: string): void {
+		this._stateManager.emitAuthRequired({
+			resource: this._gitHubEndpointService.getRepoResource(),
+			reason: AuthRequiredReason.Required,
+		});
+		const organization = this._organizationForSession(session);
+		const remedy = isSamlEnforcementError(message) && organization
+			? `; the credential must be SSO-authorized for ${organization}`
+			: '';
+		this._logService.warn(`[AgentMergeController] GitHub refused the credential (${kind})${remedy}: session=${session}`);
+	}
+
+	/**
+	 * Requests a credential when a fragment the gate needs was refused by
+	 * GitHub, which only the first refresh of a subscription reports by throwing.
+	 */
+	private _reportBlockedCredential(session: string, runtime: AgentMergeRuntime, snapshot: PullRequestSnapshot): void {
+		const blocked = firstCredentialFailure(snapshot);
+		if (!blocked) {
+			runtime.reportedCredentialFailure = undefined;
+			return;
+		}
+		if (runtime.reportedCredentialFailure === blocked.id) {
+			return;
+		}
+		runtime.reportedCredentialFailure = blocked.id;
+		this._requestGitHubAuthorization(session, blocked.kind, blocked.message);
+	}
+
+	/**
+	 * Reports whether one unchanged indeterminate cause has persisted past its
+	 * budget, measured over continuously observed time so a turn or a sleeping
+	 * host cannot exhaust it.
+	 */
+	private _isIndeterminateBudgetExhausted(session: string, runtime: AgentMergeRuntime, cause: string): boolean {
+		const now = Date.now();
+		const current = runtime.indeterminate;
+		if (current?.cause !== cause || now - current.observedAt > indeterminateObservationGap) {
+			runtime.indeterminate = { cause, since: now, observedAt: now };
+			return false;
+		}
+		current.observedAt = now;
+		if (now - current.since < maximumIndeterminateDuration) {
+			return false;
+		}
+		this._logService.warn(`[AgentMergeController] Indeterminate budget exhausted: session=${session}, cause=${cause}`);
+		return true;
 	}
 
 	private _logGateResult(session: string, gate: ReturnType<typeof evaluateAgentMerge>): void {
@@ -595,7 +869,15 @@ export class AgentMergeController extends Disposable {
 	}
 }
 
-function parsePullRequestUrl(value: string): { readonly owner: string; readonly repo: string; readonly number: number } | undefined {
+interface IParsedPullRequestUrl {
+	readonly owner: string;
+	readonly repo: string;
+	readonly number: number;
+	/** REST API host the credential account must match (`api.github.com` for github.com). */
+	readonly apiHost: string;
+}
+
+export function parsePullRequestUrl(value: string): IParsedPullRequestUrl | undefined {
 	let url: URL;
 	try {
 		url = new URL(value);
@@ -604,9 +886,18 @@ function parsePullRequestUrl(value: string): { readonly owner: string; readonly 
 	}
 	const match = /^\/(?<owner>[^/]+)\/(?<repo>[^/]+)\/pull\/(?<number>\d+)\/?$/.exec(url.pathname);
 	const number = Number(match?.groups?.number);
-	return match?.groups && Number.isSafeInteger(number) && number > 0
-		? { owner: match.groups.owner, repo: match.groups.repo, number }
-		: undefined;
+	if (!match?.groups || !Number.isSafeInteger(number) || number <= 0) {
+		return undefined;
+	}
+	const host = url.host.toLowerCase();
+	return {
+		owner: match.groups.owner,
+		repo: match.groups.repo,
+		number,
+		// Derived rather than hard-coded so GitHub Enterprise Cloud web hosts
+		// (`tenant.ghe.com`) canonicalize to the `api.` host the credential reports.
+		apiHost: new URL(deriveGitHubEndpoints(`${url.protocol}//${host}`).apiBaseUri).host.toLowerCase(),
+	};
 }
 
 function sameRef(left: PullRequestRef, right: PullRequestRef): boolean {
@@ -633,13 +924,13 @@ function resolveMergeMethod(configured: AgentMergeConfiguration['mergeMethod'], 
 	return (['SQUASH', 'MERGE', 'REBASE'] as const).find(method => allowed.includes(method));
 }
 
-function buildAgentMergePrompt(actions: readonly AgentMergeAction[], context: AgentMergePromptContext): string {
+function buildAgentMergePrompt(actions: readonly AgentMergeRepairAction[], context: AgentMergePromptContext): string {
 	const actionLabels = actions.map(action => {
 		switch (action) {
-			case 'addressReviews': return 'address review feedback';
 			case 'fixCI': return 'fix failed required CI checks';
 			case 'resolveConflicts': return 'resolve conflicts or update the behind branch';
-			case 'mergePullRequest': return 'merge the pull request';
+			case 'addressReviews':
+			default: return 'address review feedback';
 		}
 	});
 	const details = [
@@ -648,8 +939,8 @@ function buildAgentMergePrompt(actions: readonly AgentMergeAction[], context: Ag
 		`Head: ${context.headRef} (${context.headSha})`,
 		`Base: ${context.baseRef}`,
 		`Unresolved authorized review threads:\n${formatReviewThreads(context.reviewThreads)}`,
-		`Changes-requested reviews: ${truncatePromptItems(context.reviewSummaries)}`,
-		`New authorized comments: ${truncatePromptItems(context.newComments)}`,
+		`Changes-requested reviews: ${formatFeedbackComments(context.reviewSummaries)}`,
+		`New authorized comments: ${formatFeedbackComments(context.newComments)}`,
 		`Failed required checks: ${context.failedChecks.join(', ') || 'none'}`,
 		`Behind base: ${context.behind ? 'yes' : 'no'}`,
 		`Conflicting: ${context.conflicting ? 'yes' : 'no'}`,
@@ -668,11 +959,15 @@ function buildAgentMergePrompt(actions: readonly AgentMergeAction[], context: Ag
 	].join('\n');
 }
 
-function truncatePromptItems(values: readonly string[]): string {
-	if (values.length === 0) {
+function formatFeedbackComments(comments: AgentMergePromptContext['newComments']): string {
+	if (comments.length === 0) {
 		return 'none';
 	}
-	return values.map(value => value.slice(0, maximumPromptCommentLength)).join('\n---\n');
+	return comments.map(formatFeedbackComment).join('\n---\n');
+}
+
+function formatFeedbackComment(comment: { readonly author?: string; readonly body: string }): string {
+	return `${comment.author ? `${comment.author}: ` : ''}${comment.body || '(no body)'}`;
 }
 
 function formatReviewThreads(threads: AgentMergePromptContext['reviewThreads']): string {
@@ -682,8 +977,7 @@ function formatReviewThreads(threads: AgentMergePromptContext['reviewThreads']):
 	return threads.map(thread => [
 		`Thread ${thread.id}`,
 		...(thread.path ? [`File: ${thread.path}${thread.line !== undefined ? `:${thread.line}` : ''}`] : []),
-		...(thread.author ? [`Author: ${thread.author}`] : []),
-		`Feedback: ${thread.body || '(no body)'}`,
+		`Feedback:\n${thread.comments.map(formatFeedbackComment).join('\n') || '(no body)'}`,
 	].join('\n')).join('\n---\n');
 }
 
@@ -707,4 +1001,20 @@ function githubErrorKind(error: unknown): string {
 	return error instanceof GitHubRequestError
 		? `${error.kind}${error.statusCode === undefined ? '' : `:${error.statusCode}`}`
 		: error instanceof Error ? error.name : typeof error;
+}
+
+/** Detects the SAML single sign-on refusal GitHub returns for organizations that enforce it. */
+export function isSamlEnforcementError(message: string): boolean {
+	return message.toLowerCase().includes('saml enforcement');
+}
+
+/** Finds the first fragment the gate needs that GitHub refused to serve. */
+export function firstCredentialFailure(snapshot: PullRequestSnapshot): { readonly id: string; readonly kind: 'authentication' | 'authorization'; readonly message: string } | undefined {
+	for (const fragment of agentMergeGateFragments) {
+		const error = snapshot[fragment].error;
+		if (error?.kind === 'authentication' || error?.kind === 'authorization') {
+			return { id: `${fragment}:${error.kind}`, kind: error.kind, message: error.message };
+		}
+	}
+	return undefined;
 }
