@@ -38,6 +38,9 @@ jobs:
 
           SORTED_FILES=$(jq -e '. | sort' "$HOME/files.json")
 
+          # Engineering system files, using the same pattern as the detection step above.
+          ENG_FILES=$(echo "$SORTED_FILES" | jq -c 'map(select(test("^\\.github\\/workflows\\/|^build\\/|package\\.json$")))')
+
           ONLY_PKG=$(echo "$SORTED_FILES" | jq -e '. == ["package.json"]' > /dev/null 2>&1 && echo true || echo false)
           PKG_AND_LOCK=$(echo "$SORTED_FILES" | jq -e '. == ["package-lock.json", "package.json"]' > /dev/null 2>&1 && echo true || echo false)
           COPILOT_DEPENDENCIES=$(echo "$SORTED_FILES" | jq -e '. == ["package-lock.json", "package.json", "remote/package-lock.json", "remote/package.json"]' > /dev/null 2>&1 && echo true || echo false)
@@ -61,40 +64,47 @@ jobs:
           DISTRO_LINES=$(echo "$PKG_DIFF" | grep -cE '^[+-][[:space:]]*"distro"[[:space:]]*:' || true)
           VERSION_LINES=$(echo "$PKG_DIFF" | grep -cE '^[+-][[:space:]]*"version"[[:space:]]*:' || true)
 
-          if [[ "$COPILOT_DEPENDENCIES" == "true" ]]; then
-            validate_copilot_dependencies() {
-              local path="$1"
-              local base_package head_package
-              base_package=$(gh api -H "Accept: application/vnd.github.raw+json" "repos/${{ github.repository }}/contents/$path?ref=${{ github.event.pull_request.base.sha }}") || return 1
-              head_package=$(gh api -H "Accept: application/vnd.github.raw+json" "repos/${{ github.repository }}/contents/$path?ref=${{ github.event.pull_request.head.sha }}") || return 1
+          validate_copilot_dependencies() {
+            local path="$1"
+            local base_package head_package
+            base_package=$(gh api -H "Accept: application/vnd.github.raw+json" "repos/${{ github.repository }}/contents/$path?ref=${{ github.event.pull_request.base.sha }}") || return 1
+            head_package=$(gh api -H "Accept: application/vnd.github.raw+json" "repos/${{ github.repository }}/contents/$path?ref=${{ github.event.pull_request.head.sha }}") || return 1
 
-              jq -n -e --argjson base "$base_package" --argjson head "$head_package" '
-                def without_copilot_dependencies:
-                  del(.dependencies["@github/copilot"], .dependencies["@github/copilot-sdk"]);
-                def valid_dependency_change($name):
-                  $base.dependencies[$name] == $head.dependencies[$name]
-                  or (($base.dependencies[$name] | type) == "string" and ($head.dependencies[$name] | type) == "string");
-                ($base | without_copilot_dependencies) == ($head | without_copilot_dependencies)
-                and valid_dependency_change("@github/copilot")
-                and valid_dependency_change("@github/copilot-sdk")
-                and ($base.dependencies["@github/copilot"] != $head.dependencies["@github/copilot"]
-                  or $base.dependencies["@github/copilot-sdk"] != $head.dependencies["@github/copilot-sdk"])
-              ' > /dev/null
-            }
+            jq -n -e --argjson base "$base_package" --argjson head "$head_package" '
+              def without_copilot_dependencies:
+                del(.dependencies["@github/copilot"], .dependencies["@github/copilot-sdk"]);
+              def valid_dependency_change($name):
+                $base.dependencies[$name] == $head.dependencies[$name]
+                or (($base.dependencies[$name] | type) == "string" and ($head.dependencies[$name] | type) == "string");
+              ($base | without_copilot_dependencies) == ($head | without_copilot_dependencies)
+              and valid_dependency_change("@github/copilot")
+              and valid_dependency_change("@github/copilot-sdk")
+              and ($base.dependencies["@github/copilot"] != $head.dependencies["@github/copilot"]
+                or $base.dependencies["@github/copilot-sdk"] != $head.dependencies["@github/copilot-sdk"])
+            ' > /dev/null
+          }
 
-            if validate_copilot_dependencies package.json && validate_copilot_dependencies remote/package.json; then
+          validate_all_copilot_packages() {
+            local path
+            for path in $(echo "$ENG_FILES" | jq -r '.[]'); do
+              validate_copilot_dependencies "$path" || return 1
+            done
+          }
+
+          if [[ "$ONLY_PKG" == "true" && "$CHANGED_LINES" -eq 2 && ("$DISTRO_LINES" -eq 2 || "$VERSION_LINES" -eq 2) ]]; then
+            echo "Distro-only or version-only update by bot — allowing"
+            echo "allowed=true" >> $GITHUB_OUTPUT
+          elif [[ "$PKG_AND_LOCK" == "true" && "$CHANGED_LINES" -eq 2 && "$VERSION_LINES" -eq 2 ]]; then
+            echo "Version bump with lock file update by bot — allowing"
+            echo "allowed=true" >> $GITHUB_OUTPUT
+          elif [[ "$COPILOT_DEPENDENCIES" == "true" ]]; then
+            if validate_all_copilot_packages; then
               echo "Copilot dependency update in root and remote packages by bot — allowing"
               echo "allowed=true" >> $GITHUB_OUTPUT
             else
               echo "Root or remote package.json changed more than Copilot dependency versions — not allowed"
               echo "allowed=false" >> $GITHUB_OUTPUT
             fi
-          elif [[ "$ONLY_PKG" == "true" && "$CHANGED_LINES" -eq 2 && ("$DISTRO_LINES" -eq 2 || "$VERSION_LINES" -eq 2) ]]; then
-            echo "Distro-only or version-only update by bot — allowing"
-            echo "allowed=true" >> $GITHUB_OUTPUT
-          elif [[ "$PKG_AND_LOCK" == "true" && "$CHANGED_LINES" -eq 2 && "$VERSION_LINES" -eq 2 ]]; then
-            echo "Version bump with lock file update by bot — allowing"
-            echo "allowed=true" >> $GITHUB_OUTPUT
           else
             echo "Bot changed more than a single allowed field (distro or version) — not allowed"
             echo "allowed=false" >> $GITHUB_OUTPUT
