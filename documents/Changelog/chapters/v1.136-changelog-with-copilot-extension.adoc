@@ -1,0 +1,41 @@
+= VS Code 1.136 Changelog (Full Upstream - includes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.136` into
+`release/1.135`, covering the complete upstream change set, split into the
+core/workbench changes (also applied to this fork) and the changes scoped to
+the `extensions/copilot` built-in extension (NOT applied to this fork - see
+link:v1.136-changelog-without-copilot-extension.adoc[the fork changelog] for
+what actually landed here). Each entry links to the originating pull request
+on https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+include::v1.136-changelog-without-copilot-extension.adoc[tag=core-entries]
+
+== GitHub Copilot Extension Changes (`extensions/copilot`, not applied to this fork)
+
+* [cherry-pick] nes: add optimized PatchBased02 prompt strategy (link:https://github.com/microsoft/vscode/pull/332316[#332316])
+* Add aggregated fetcher fallback telemetry (link:https://github.com/microsoft/vscode/pull/333115[#333115])
+* Apply supportsUnifiedCompletions to the default provider path
+* build(deps): bump undici from 7.28.0 to 7.29.0 in /extensions/copilot/chat-lib (link:https://github.com/microsoft/vscode/pull/333059[#333059])
+* copilot: validate apply patch move destinations (link:https://github.com/microsoft/vscode/pull/332804[#332804])
+* Document supportsUnifiedCompletions startup-flicker caveat
+* Fix extension host OOM when listing Copilot CLI sessions (link:https://github.com/microsoft/vscode/pull/332408[#332408])
+* fix: handle 422 embeddings errors gracefully instead of throwing (fixes #318009) (link:https://github.com/microsoft/vscode/pull/318017[#318017])
+* fix: Remove configurable Azure DevOps code search endpoint override
+* fix: validate file stat size/mtime before SQLite bind in external ingest index (fixes #321794) (link:https://github.com/microsoft/vscode/pull/321799[#321799])
+* Gate new Gemini Flash prompt guidance behind an experiment (Flash 3.6/3.7) (link:https://github.com/microsoft/vscode/pull/333308[#333308])
+* Harden content exclusion failrue condition (link:https://github.com/microsoft/vscode/pull/332368[#332368])
+* Merge pull request #329157 from koubaki/patch-1
+* Move to nightly build (link:https://github.com/microsoft/vscode/pull/332512[#332512])
+* nes: let settings and experiments override baked strategy values (link:https://github.com/microsoft/vscode/pull/333423[#333423])
+* Never list external Copilot CLI sessions (link:https://github.com/microsoft/vscode/pull/332785[#332785])
+* Refactor model capabilities (link:https://github.com/microsoft/vscode/pull/334177[#334177])
+* Trim unified-completions comments to two lines
+* Updating default prompts (link:https://github.com/microsoft/vscode/pull/334117[#334117])
+* updating gpt56 check (link:https://github.com/microsoft/vscode/pull/332958[#332958])
+* Use latest GPT prompts as the OpenAI model fallback (link:https://github.com/microsoft/vscode/pull/333273[#333273])
