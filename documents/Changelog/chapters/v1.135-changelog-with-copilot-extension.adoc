@@ -1,0 +1,36 @@
+= VS Code 1.135 Changelog (Full Upstream - includes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.135` into
+`release/1.134`, covering the complete upstream change set, split into the
+core/workbench changes (also applied to this fork) and the changes scoped to
+the `extensions/copilot` built-in extension (NOT applied to this fork - see
+link:v1.135-changelog-without-copilot-extension.adoc[the fork changelog] for
+what actually landed here). Each entry links to the originating pull request
+on https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+include::v1.135-changelog-without-copilot-extension.adoc[tag=core-entries]
+
+== GitHub Copilot Extension Changes (`extensions/copilot`, not applied to this fork)
+
+* Add TypeScript 7 context support (link:https://github.com/microsoft/vscode/pull/331798[#331798])
+* Agent Host changes for agents/investigate-unit-tests-issue-reproduction
+* Agent Host changes for agents/log-analysis-error-fix-prioritization-37e6feba
+* byok: omit store for custom Responses endpoints
+* byok: test explicit custom endpoint retention
+* chat: fix custom model Chat Completions token limit
+* chat: fix token parameter setting registration
+* chat: preserve conversation ID for BYOK Responses
+* Fix client-side Copilot token handling and add tests (link:https://github.com/microsoft/vscode/pull/331737[#331737])
+* Fix Luna dictation alias test mock (link:https://github.com/microsoft/vscode/pull/331405[#331405])
+* local harness: simplity checking for external resources (link:https://github.com/microsoft/vscode/pull/331816[#331816])
+* nes: add optimized PatchBased02 prompt strategy (link:https://github.com/microsoft/vscode/pull/332018[#332018])
+* nes: feat: add eagerness option for diffpatch prompt (link:https://github.com/microsoft/vscode/pull/327544[#327544])
+* Refactor configuration and update test cases for Copilot extension
+* Show Anthropic refusals correctly (link:https://github.com/microsoft/vscode/pull/331315[#331315])
+* warn when reading linked files (link:https://github.com/microsoft/vscode/pull/331799[#331799])
