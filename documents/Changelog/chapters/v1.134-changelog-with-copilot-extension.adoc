@@ -1,0 +1,35 @@
+= VS Code 1.134 Changelog (Full Upstream - includes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.134` into
+`release/1.133`, covering the complete upstream change set, split into the
+core/workbench changes (also applied to this fork) and the changes scoped to
+the `extensions/copilot` built-in extension (NOT applied to this fork - see
+link:v1.134-changelog-without-copilot-extension.adoc[the fork changelog] for
+what actually landed here). Each entry links to the originating pull request
+on https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+include::v1.134-changelog-without-copilot-extension.adoc[tag=core-entries]
+
+== GitHub Copilot Extension Changes (`extensions/copilot`, not applied to this fork)
+
+* [cherry-pick] Show Anthropic refusals correctly (link:https://github.com/microsoft/vscode/pull/331340[#331340])
+* build(deps): bump hono from 4.12.31 to 4.12.34 in /extensions/copilot (link:https://github.com/microsoft/vscode/pull/328855[#328855])
+* chat: avoid splitting surrogate pairs in read_file (link:https://github.com/microsoft/vscode/pull/331005[#331005])
+* chat: preserve streamed content when tool_calls delta is empty
+* chat: support custom endpoint thinking modes
+* copilot: scope the BYOK utility model hint to local sessions
+* Copilot: skip Git fallback for virtual resources
+* Delete Auto V1 (link:https://github.com/microsoft/vscode/pull/330771[#330771])
+* docs: fix dead nes-video.gif link in copilot extension README (link:https://github.com/microsoft/vscode/pull/330992[#330992])
+* Fix empty Responses tool schemas
+* Fix missing tool outputs when reusing Responses API state (link:https://github.com/microsoft/vscode/pull/330510[#330510])
+* nes: fix: allow configuring Xtab context lines (link:https://github.com/microsoft/vscode/pull/330269[#330269])
+* nes: fix: allow external users to configure inline edit settings (link:https://github.com/microsoft/vscode/pull/330256[#330256])
+* Read the renamed CAPI token price fields (link:https://github.com/microsoft/vscode/pull/330661[#330661])
+* vision: fix enterprise block (link:https://github.com/microsoft/vscode/pull/330776[#330776])
