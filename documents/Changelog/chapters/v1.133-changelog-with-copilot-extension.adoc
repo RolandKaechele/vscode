@@ -1,0 +1,38 @@
+= VS Code 1.133 Changelog (Full Upstream - includes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.133` into
+`release/1.132`, covering the complete upstream change set, split into the
+core/workbench changes (also applied to this fork) and the changes scoped to
+the `extensions/copilot` built-in extension (NOT applied to this fork - see
+link:v1.133-changelog-without-copilot-extension.adoc[the fork changelog] for
+what actually landed here). Each entry links to the originating pull request
+on https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+include::v1.133-changelog-without-copilot-extension.adoc[tag=core-entries]
+
+== GitHub Copilot Extension Changes (`extensions/copilot`, not applied to this fork)
+
+* Add Sonnet 5 prompt setting (link:https://github.com/microsoft/vscode/pull/328884[#328884])
+* adding command which returns internal copilot settings (link:https://github.com/microsoft/vscode/pull/329598[#329598])
+* Agent Host changes for agents/unit-test-reproduce-issue-329560
+* Agent Host changes for main
+* Capture chat-completions reasoning effort in telemetry and log dropped values (link:https://github.com/microsoft/vscode/pull/329059[#329059])
+* chat-lib: remove recursive npm publish lifecycle (link:https://github.com/microsoft/vscode/pull/329368[#329368])
+* chat: Cache generated built-in agent files (link:https://github.com/microsoft/vscode/pull/329689[#329689])
+* copilot: pin Google GenAI dependency
+* copilot: preserve BYOK model reasoning defaults
+* docs: fix stale relative paths in Claude chat sessions AGENTS.md (link:https://github.com/microsoft/vscode/pull/327612[#327612])
+* Fix duplicated word in Copilot prompt text (link:https://github.com/microsoft/vscode/pull/328961[#328961])
+* nes: feat: add optional rejected edit memory to diffpatch prompt (link:https://github.com/microsoft/vscode/pull/327367[#327367])
+* nes: fix: compose complete recording oracles (link:https://github.com/microsoft/vscode/pull/329454[#329454])
+* NES: Generate scored edits with datagen (link:https://github.com/microsoft/vscode/pull/329259[#329259])
+* Raise Copilot vitest timeouts to absorb CI agent jitter (link:https://github.com/microsoft/vscode/pull/329058[#329058])
+* Remove Copilot session file monitoring (link:https://github.com/microsoft/vscode/pull/329593[#329593])
+* Telemetry: Emit messagesJson compressed chunks as messagesJSONChunk (link:https://github.com/microsoft/vscode/pull/328815[#328815])
+* Update Copilot extension links (link:https://github.com/microsoft/vscode/pull/329229[#329229])
