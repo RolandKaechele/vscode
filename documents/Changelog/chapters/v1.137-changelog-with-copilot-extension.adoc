@@ -1,0 +1,37 @@
+= VS Code 1.137 Changelog (Full Upstream - includes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.137` into
+`release/1.136`, covering the complete upstream change set, split into the
+core/workbench changes (also applied to this fork) and the changes scoped to
+the `extensions/copilot` built-in extension (NOT applied to this fork - see
+link:v1.137-changelog-without-copilot-extension.adoc[the fork changelog] for
+what actually landed here). Each entry links to the originating pull request
+on https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+include::v1.137-changelog-without-copilot-extension.adoc[tag=core-entries]
+
+== GitHub Copilot Extension Changes (`extensions/copilot`, not applied to this fork)
+
+* [cherry-pick] Add PatchBased02UnifiedEagerness prompt strategy (link:https://github.com/microsoft/vscode/pull/334978[#334978])
+* [cherry-pick] Refactor model capabilities (link:https://github.com/microsoft/vscode/pull/334179[#334179])
+* [cherry-pick] Updating default prompts (link:https://github.com/microsoft/vscode/pull/334130[#334130])
+* Add experimental Opus thinking effort setting (link:https://github.com/microsoft/vscode/pull/334426[#334426])
+* Add GrepResultService and RegionContextProviderService implementations (link:https://github.com/microsoft/vscode/pull/333727[#333727])
+* Add node paths for telemetry in region context (link:https://github.com/microsoft/vscode/pull/334320[#334320])
+* Avoid changing model picker for subagent Auto retries (link:https://github.com/microsoft/vscode/pull/334357[#334357])
+* Bound fetcher telemetry error cardinality (link:https://github.com/microsoft/vscode/pull/333796[#333796])
+* chat: remove unused inline edits displayLine setting (link:https://github.com/microsoft/vscode/pull/333649[#333649])
+* copilot: discourage hiddenModelN overengineering (release/1.137) (link:https://github.com/microsoft/vscode/pull/335108[#335108])
+* fix: guard null diagnostic code in copilotcli diagnostics push (fixes #333772) (link:https://github.com/microsoft/vscode/pull/333781[#333781])
+* gate semantic search for search subagent
+* nes: fix: normalize Windows workspace path casing (link:https://github.com/microsoft/vscode/pull/333429[#333429])
+* nes: Recognize eagerness option in PatchBased02Unified (link:https://github.com/microsoft/vscode/pull/334830[#334830])
+* Send language ID for read file telemetry (link:https://github.com/microsoft/vscode/pull/334231[#334231])
+* Show remaining turns to execution subagents (link:https://github.com/microsoft/vscode/pull/332704[#332704])
+* update test to resolve comment
