@@ -260,13 +260,13 @@ suite('ProviderAutomationService', () => {
 		store.setCatalogueState('ready');
 		const ready = service.catalogueState.get();
 
-		assert.deepStrictEqual({ loading, error, unavailable, ready, emissions }, {
+		assert.deepStrictEqual({ loading, error, unavailable, ready }, {
 			loading: 'loading',
 			error: 'error',
 			unavailable: 'unavailable',
 			ready: 'ready',
-			emissions: ['ready', 'loading', 'error', 'unavailable', 'ready'],
 		});
+		assert.deepStrictEqual(emissions, ['ready', 'loading', 'error', 'unavailable', 'ready']);
 	});
 
 	test('settles a provider-less catalogue after initial provider contributions complete', () => {

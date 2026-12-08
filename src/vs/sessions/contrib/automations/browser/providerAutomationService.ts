@@ -212,11 +212,14 @@ export class ProviderAutomationService extends Disposable implements IAutomation
 		return this.migrationPromise;
 	}
 
-	private getStores(): IAutomationStoreEntry[] {
-		const providerStores = this.sessionsProvidersService.getProviders()
+	private getProviderStores(): IAutomationStoreEntry[] {
+		return this.sessionsProvidersService.getProviders()
 			.filter(provider => provider.automations)
 			.map(provider => ({ providerId: provider.id, store: provider.automations! }));
-		return [...providerStores, { providerId: undefined, store: this.legacyStore }];
+	}
+
+	private getStores(): IAutomationStoreEntry[] {
+		return [...this.getProviderStores(), { providerId: undefined, store: this.legacyStore }];
 	}
 
 	private getCreationStore(options: ICreateAutomationOptions): ISessionsProviderAutomations {
