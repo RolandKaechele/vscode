@@ -1,0 +1,35 @@
+= VS Code 1.141 Changelog (Full Upstream - includes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.141` into
+`release/1.140`, covering the complete upstream change set, split into the
+core/workbench changes (also applied to this fork) and the changes scoped to
+the `extensions/copilot` built-in extension (NOT applied to this fork - see
+link:v1.141-changelog-without-copilot-extension.adoc[the fork changelog] for
+what actually landed here). Each entry links to the originating pull request
+on https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+include::v1.141-changelog-without-copilot-extension.adoc[tag=core-entries]
+
+== GitHub Copilot Extension Changes (`extensions/copilot`, not applied to this fork)
+
+* Add vscModelF prompt (link:https://github.com/microsoft/vscode/pull/338809[#338809])
+* Avoid stale OTel reload prompts after policy recovery (link:https://github.com/microsoft/vscode/pull/338732[#338732])
+* build(deps-dev): bump electron from 42.9.3 to 42.10.0 in /extensions/copilot (link:https://github.com/microsoft/vscode/pull/338738[#338738])
+* copilot: fix shell argument injection in generated commit messages (link:https://github.com/microsoft/vscode/pull/337547[#337547])
+* copilot: let extension host tests run on previous-minor Insiders (link:https://github.com/microsoft/vscode/pull/338469[#338469])
+* Copilot: migrate embedding-backed features to Metis (link:https://github.com/microsoft/vscode/pull/339532[#339532])
+* copilot: update nested HTTP runtime to avoid navigator diagnostics (link:https://github.com/microsoft/vscode/pull/339630[#339630])
+* Fix Local agent state after automatic stream retries (link:https://github.com/microsoft/vscode/pull/339075[#339075])
+* Fix reasoning replay for custom OpenAI models without IDs (link:https://github.com/microsoft/vscode/pull/339077[#339077])
+* Hide create-canvas skill when Canvases are disabled (link:https://github.com/microsoft/vscode/pull/339253[#339253])
+* Mark virtual tool groups as used when they are activated (link:https://github.com/microsoft/vscode/pull/338812[#338812])
+* nes: fix: use Lysithea 24 for paid users (link:https://github.com/microsoft/vscode/pull/339274[#339274])
+* Record CAPI X-GitHub-Copilot-Request-Te on GitHub telemetry events (link:https://github.com/microsoft/vscode/pull/339087[#339087])
+* sessions: exclude sandbox tasks from Copilot Cloud (link:https://github.com/microsoft/vscode/pull/339031[#339031])
+* Support continuous reads and improve session management (link:https://github.com/microsoft/vscode/pull/338380[#338380])
