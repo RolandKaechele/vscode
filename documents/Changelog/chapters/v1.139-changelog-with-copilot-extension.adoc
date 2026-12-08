@@ -1,0 +1,35 @@
+= VS Code 1.139 Changelog (Full Upstream - includes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.139` into
+`release/1.138`, covering the complete upstream change set, split into the
+core/workbench changes (also applied to this fork) and the changes scoped to
+the `extensions/copilot` built-in extension (NOT applied to this fork - see
+link:v1.139-changelog-without-copilot-extension.adoc[the fork changelog] for
+what actually landed here). Each entry links to the originating pull request
+on https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+include::v1.139-changelog-without-copilot-extension.adoc[tag=core-entries]
+
+== GitHub Copilot Extension Changes (`extensions/copilot`, not applied to this fork)
+
+* Add explicit Responses API prompt caching (link:https://github.com/microsoft/vscode/pull/336967[#336967])
+* build(deps-dev): bump postcss from 8.5.15 to 8.5.28 in /extensions/copilot/chat-lib (link:https://github.com/microsoft/vscode/pull/336711[#336711])
+* build(deps-dev): bump vitest from 4.1.9 to 4.1.11 in /extensions/copilot/chat-lib (link:https://github.com/microsoft/vscode/pull/336636[#336636])
+* Checkpoint restart-based enterprise OTel recovery
+* Clear enterprise OTel restart notice with its extension host
+* copilot: fix slow content exclusion filtering of large search results (link:https://github.com/microsoft/vscode/pull/336596[#336596])
+* Enhance GrepResultService to limit memory usage and improve session management
+* Fix Copilot reasoning replay using API provenance instead of ID prefixes (link:https://github.com/microsoft/vscode/pull/336626[#336626])
+* Fix symlinked workspace file permissions
+* Increase session URI limit in GrepResultService tests to enhance coverage
+* Log successful enterprise OTel recovery without another toast
+* Refactor GrepResultService to use constant for maximum session limit in cache
+* Refactoring prompts for openAI models (link:https://github.com/microsoft/vscode/pull/336196[#336196])
+* Restrict OTel recovery to newly arriving enterprise policy
+* Updating default prompts (link:https://github.com/microsoft/vscode/pull/336859[#336859])
