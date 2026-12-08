@@ -1,0 +1,37 @@
+= VS Code 1.140 Changelog (Full Upstream - includes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.140` into
+`release/1.139`, covering the complete upstream change set, split into the
+core/workbench changes (also applied to this fork) and the changes scoped to
+the `extensions/copilot` built-in extension (NOT applied to this fork - see
+link:v1.140-changelog-without-copilot-extension.adoc[the fork changelog] for
+what actually landed here). Each entry links to the originating pull request
+on https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+include::v1.140-changelog-without-copilot-extension.adoc[tag=core-entries]
+
+== GitHub Copilot Extension Changes (`extensions/copilot`, not applied to this fork)
+
+* [cherry-pick] Avoid stale OTel reload prompts after policy recovery (link:https://github.com/microsoft/vscode/pull/338753[#338753])
+* authentication: refresh code-search state for identity changes
+* authentication: refresh Copilot on session issuer changes
+* chat: Keep search intent parameters literal in markdown table (link:https://github.com/microsoft/vscode/pull/337561[#337561])
+* chore: npm audit fix (link:https://github.com/microsoft/vscode/pull/337104[#337104])
+* copilot: clarify BYOK prompt cache opt-in check
+* copilot: require opt-in for explicit Responses prompt caching on BYOK
+* Default Claude Opus 5.5 reasoning effort to medium (link:https://github.com/microsoft/vscode/pull/337495[#337495])
+* Disable explicit Responses API prompt caching by default (link:https://github.com/microsoft/vscode/pull/338265[#338265])
+* Disable restricted telemetry for staff (link:https://github.com/microsoft/vscode/pull/337841[#337841])
+* Fix Copilot OTel file span serialization (link:https://github.com/microsoft/vscode/pull/337373[#337373])
+* fix: make OpenRouter's model reasoning efforts and defaults honor their own definitions
+* fix: make OpenRouter's model reasoning efforts and defaults honor their own definitions
+* Gate execution subagent turn-wise prompting (link:https://github.com/microsoft/vscode/pull/337089[#337089])
+* Skip content exclusion checks for apply_patch Add File (link:https://github.com/microsoft/vscode/pull/337324[#337324])
+* test: add issuer provenance to Copilot auth sessions (link:https://github.com/microsoft/vscode/pull/337905[#337905])
+* Validate generated MCP endpoint URIs
