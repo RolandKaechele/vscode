@@ -243,6 +243,7 @@ export class VisibleSession extends Disposable implements IActiveSession {
 	get isQuickChat() { return this._session.isQuickChat; }
 	get isAutomation() { return this._session.isAutomation; }
 	get isExternal() { return this._session.isExternal; }
+	get remoteConnectionStatus() { return this._session.remoteConnectionStatus; }
 	get createdBySession() { return this._session.createdBySession; }
 	get title() { return this._session.title; }
 	get updatedAt() { return this._session.updatedAt; }
@@ -251,6 +252,7 @@ export class VisibleSession extends Disposable implements IActiveSession {
 	get changesSummary() { return this._session.changesSummary; }
 	get changesets() { return this._session.changesets; }
 	get changes() { return this._session.changes; }
+	get recordedArtifacts() { return this._session.recordedArtifacts; }
 	get artifacts() { return this._session.artifacts; }
 	get modelId() { return this._activeChatModelId; }
 	get mode() { return this._activeChatMode; }
@@ -294,6 +296,7 @@ class ResourceOverrideSession implements ISession {
 	get isQuickChat() { return this._session.isQuickChat; }
 	get isAutomation() { return this._session.isAutomation; }
 	get isExternal() { return this._session.isExternal; }
+	get remoteConnectionStatus() { return this._session.remoteConnectionStatus; }
 	get createdBySession() { return this._session.createdBySession; }
 	get title() { return this._session.title; }
 	get updatedAt() { return this._session.updatedAt; }
@@ -302,6 +305,7 @@ class ResourceOverrideSession implements ISession {
 	get changesSummary() { return this._session.changesSummary; }
 	get changes() { return this._session.changes; }
 	get changesets() { return this._session.changesets; }
+	get recordedArtifacts() { return this._session.recordedArtifacts; }
 	get artifacts() { return this._session.artifacts; }
 	get modelId() { return this._session.modelId; }
 	get mode() { return this._session.mode; }

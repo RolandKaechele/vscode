@@ -35,6 +35,7 @@ suite('BrowserViewModel', () => {
 			onDynamicDidChangeDevToolsState: () => Event.None,
 			onDynamicDidChangeTitle: () => Event.None,
 			onDynamicDidChangeFavicon: () => Event.None,
+			onDynamicDidChangeOwner: () => Event.None,
 			onDynamicDidChangeFocus: () => Event.None,
 			onDynamicDidChangeVisibility: () => Event.None,
 			onDynamicDidChangeElementSelectionState: () => Event.None,
@@ -44,6 +45,7 @@ suite('BrowserViewModel', () => {
 			destroyBrowserView: async () => { },
 		});
 		const browserViewWorkbenchService = upcastPartial<IBrowserViewWorkbenchService>({
+			isSharingAvailable: true,
 			onDidChangeSharingAvailable: Event.None,
 		});
 		let infoCalls = 0;
@@ -90,6 +92,7 @@ suite('BrowserViewModel', () => {
 		const results = await Promise.all(urls.map((url, index) => {
 			const model = disposables.add(new BrowserViewModel(
 				`page-${index}`,
+				{ windowId: 1 },
 				{ type: 'user' },
 				undefined,
 				{ ...initialState, url },
@@ -109,7 +112,7 @@ suite('BrowserViewModel', () => {
 			results,
 			infoCalls,
 		}, {
-			results: urls.map(() => false),
+			results: urls.map(() => undefined),
 			infoCalls: urls.length,
 		});
 	});

@@ -30,7 +30,7 @@ import { IChatInputNotificationService } from '../../../../workbench/contrib/cha
 import { IChatEntitlementService } from '../../../../workbench/services/chat/common/chatEntitlementService.js';
 import { markOnboardingTarget } from '../../../../workbench/contrib/onboarding/browser/spotlight/onboardingTarget.js';
 import { reportNewChatPickerClosed } from './newChatPickerTelemetry.js';
-import { SessionHarnessPickerInteractiveContext, SessionHarnessPickerVisibleContext } from '../../../common/contextkeys.js';
+import { SessionHarnessPickerVisibleContext } from '../../../common/contextkeys.js';
 import { isAllowSignedOutWhenUsableEnabled } from '../../../browser/sessionsAuthGate.js';
 
 const STORAGE_KEY_LAST_SESSION_TYPE = 'sessions.userSelectedSessionType';
@@ -132,6 +132,8 @@ export class SessionTypePicker extends Disposable {
 	 */
 	protected readonly _onDidChangeSelectedPick = this._register(new Emitter<IPreferredSessionType | undefined>());
 	readonly onDidChangeSelectedPick = this._onDidChangeSelectedPick.event;
+	private readonly _onDidChangeChatPetPlatform = this._register(new Emitter<void>());
+	readonly onDidChangeChatPetPlatform = this._onDidChangeChatPetPlatform.event;
 	private readonly _modelTargetChatSessionType = observableValue<string | undefined>(this, undefined);
 	readonly modelTargetChatSessionType: IObservable<string | undefined> = this._modelTargetChatSessionType;
 
@@ -148,8 +150,12 @@ export class SessionTypePicker extends Disposable {
 	private readonly _renderDisposables = this._register(new DisposableStore());
 	protected _triggerElement: HTMLElement | undefined;
 
+	/**
+	 * Tracks whether the harness picker trigger is currently interactive, so the
+	 * new-session-view onboarding tour can skip the harness step when only a
+	 * single harness can serve the selected workspace.
+	 */
 	private readonly _visibleKey: IContextKey<boolean>;
-	private readonly _interactiveKey: IContextKey<boolean>;
 
 	constructor(
 		private readonly _session: IObservable<ISession | undefined>,
@@ -170,8 +176,6 @@ export class SessionTypePicker extends Disposable {
 
 		this._visibleKey = SessionHarnessPickerVisibleContext.bindTo(contextKeyService);
 		this._register(toDisposable(() => this._visibleKey.reset()));
-		this._interactiveKey = SessionHarnessPickerInteractiveContext.bindTo(contextKeyService);
-		this._register(toDisposable(() => this._interactiveKey.reset()));
 
 		// Restore the previously selected session type from storage
 		this._picked = this._readStoredPick();
@@ -369,6 +373,19 @@ export class SessionTypePicker extends Disposable {
 		trigger.tabIndex = 0;
 		trigger.role = 'button';
 		this._triggerElement = trigger;
+		this._renderDisposables.add({
+			dispose: () => {
+				if (this._triggerElement === trigger) {
+					this._triggerElement = undefined;
+				}
+			},
+		});
+		const platformObserver = this._renderDisposables.add(new dom.DisposableResizeObserver(
+			'SessionTypePicker.chatPetPlatform',
+			() => this._onDidChangeChatPetPlatform.fire(),
+			dom.getWindow(trigger),
+		));
+		this._renderDisposables.add(platformObserver.observe(trigger));
 		// Onboarding spotlight target — id is referenced by the "new session view"
 		// tour in vs/sessions/contrib/onboardingTours.
 		this._renderDisposables.add(markOnboardingTarget(trigger, 'sessions.newSession.harnessPicker', {
@@ -390,6 +407,10 @@ export class SessionTypePicker extends Disposable {
 				this._showPicker();
 			}
 		}));
+	}
+
+	getChatPetPlatformElements(): readonly HTMLElement[] {
+		return this._triggerElement ? [this._triggerElement] : [];
 	}
 
 	/**
@@ -517,7 +538,7 @@ export class SessionTypePicker extends Disposable {
 				getAriaLabel: (element) => element.item?.groupLabel ? localize('sessionTypePicker.itemAriaLabel', "{0}, {1}", element.label ?? '', element.item.groupLabel) : (element.label ?? ''),
 				getWidgetAriaLabel: () => localize('sessionTypePicker.ariaLabel', "Session Type"),
 			},
-			{ minWidth: 200 },
+			{ className: 'sessions-new-chat-picker-list', minWidth: 200 },
 		);
 	}
 
@@ -628,7 +649,6 @@ export class SessionTypePicker extends Disposable {
 	private _updateTriggerLabel(): void {
 		if (!this._triggerElement) {
 			this._visibleKey.set(false);
-			this._interactiveKey.set(false);
 			return;
 		}
 
@@ -638,7 +658,6 @@ export class SessionTypePicker extends Disposable {
 			this._triggerElement.classList.add('hidden');
 			this._triggerElement.parentElement?.classList.remove('disabled');
 			this._visibleKey.set(false);
-			this._interactiveKey.set(false);
 			return;
 		}
 
@@ -647,8 +666,7 @@ export class SessionTypePicker extends Disposable {
 		this._triggerElement.parentElement?.classList.toggle('disabled', disabled);
 		this._triggerElement.tabIndex = disabled ? -1 : 0;
 		this._triggerElement.setAttribute('aria-disabled', String(disabled));
-		this._visibleKey.set(true);
-		this._interactiveKey.set(!disabled);
+		this._visibleKey.set(!disabled);
 		const currentType = this._folderSessionTypes.find(t =>
 			t.providerId === this._picked?.providerId && t.sessionType.id === this._picked?.sessionTypeId)?.sessionType
 			?? this._folderSessionTypes.find(t => t.sessionType.id === this._picked?.sessionTypeId)?.sessionType;
