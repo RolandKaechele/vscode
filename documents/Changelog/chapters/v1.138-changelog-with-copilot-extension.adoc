@@ -1,0 +1,35 @@
+= VS Code 1.138 Changelog (Full Upstream - includes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.138` into
+`release/1.137`, covering the complete upstream change set, split into the
+core/workbench changes (also applied to this fork) and the changes scoped to
+the `extensions/copilot` built-in extension (NOT applied to this fork - see
+link:v1.138-changelog-without-copilot-extension.adoc[the fork changelog] for
+what actually landed here). Each entry links to the originating pull request
+on https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+include::v1.138-changelog-without-copilot-extension.adoc[tag=core-entries]
+
+== GitHub Copilot Extension Changes (`extensions/copilot`, not applied to this fork)
+
+* [cherry-pick] copilot: discourage hiddenModelN overengineering (release/1.137) (link:https://github.com/microsoft/vscode/pull/335124[#335124])
+* Address Copilot comments
+* Always emit compressed chunks for NES prompt telemetry (link:https://github.com/microsoft/vscode/pull/335567[#335567])
+* Enhance AST node handling and add tests (link:https://github.com/microsoft/vscode/pull/335051[#335051])
+* Fix type import
+* fix(copilot): don't auto-retry expired vision attachments, show actionable error (link:https://github.com/microsoft/vscode/pull/334129[#334129])
+* Make chatSessionResource available in grep search and read file tool.
+* Minor fixes and improvements (link:https://github.com/microsoft/vscode/pull/335074[#335074])
+* nes: Add PatchBased02UnifiedEagerness prompt strategy (link:https://github.com/microsoft/vscode/pull/333302[#333302])
+* nes: refactor: remove unshipped joint completion provider (link:https://github.com/microsoft/vscode/pull/335353[#335353])
+* Pause automatic inline completions on metered connections (link:https://github.com/microsoft/vscode/pull/331691[#331691])
+* Performance optimizations
+* Recognize eagerness option in PatchBased02Unified (link:https://github.com/microsoft/vscode/pull/333606[#333606])
+* Record CAPI X-Copilot-Service-Request-Id on chat telemetry events (link:https://github.com/microsoft/vscode/pull/334638[#334638])
+* Update grep result handling to include session URI and improve event firing
