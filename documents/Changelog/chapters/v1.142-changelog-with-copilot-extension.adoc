@@ -1,0 +1,35 @@
+= VS Code 1.142 Changelog (Full Upstream - includes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.142` into
+`release/1.141`, covering the complete upstream change set, split into the
+core/workbench changes (also applied to this fork) and the changes scoped to
+the `extensions/copilot` built-in extension (NOT applied to this fork - see
+link:v1.142-changelog-without-copilot-extension.adoc[the fork changelog] for
+what actually landed here). Each entry links to the originating pull request
+on https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+include::v1.142-changelog-without-copilot-extension.adoc[tag=core-entries]
+
+== GitHub Copilot Extension Changes (`extensions/copilot`, not applied to this fork)
+
+*  Fix Chronicle SQL tests on CI runtimes without SQLite authorizer support (link:https://github.com/microsoft/vscode/pull/341212[#341212])
+* [cherry-pick] Enable execution subagent by default with GPT-5.6 Luna (link:https://github.com/microsoft/vscode/pull/341125[#341125])
+* [cherry-pick] Harden local Chronicle session (link:https://github.com/microsoft/vscode/pull/341184[#341184])
+* [cherry-pick] Include OpenRouter tilde-prefixed aliases in model discovery
+* [cherry-pick] nes: Add prompt template which enables only low/medium eagerness modes (link:https://github.com/microsoft/vscode/pull/341112[#341112])
+* Align nested AGENTS.md discovery with core search filtering (link:https://github.com/microsoft/vscode/pull/339988[#339988])
+* byok: add statefulResponses opt-in for custom Responses endpoints
+* byok: default statefulResponses to true for custom Responses endpoints
+* byok: send full history to stateless custom Responses endpoints
+* chat: label tool result images by their bytes, omit non-images
+* chat: test image sniffing against real encoded images
+* Copilot: auth-gate Metis embeddings and tool search for no-auth users (link:https://github.com/microsoft/vscode/pull/340659[#340659])
+* NES: add ExP toggle to omit max_tokens (link:https://github.com/microsoft/vscode/pull/340327[#340327])
+* nes: latch quota-triggered Copilot token refreshes (link:https://github.com/microsoft/vscode/pull/339839[#339839])
+* Update VSC model F prompt (link:https://github.com/microsoft/vscode/pull/340187[#340187])
