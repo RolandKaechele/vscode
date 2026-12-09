@@ -122,3 +122,28 @@ After committing the changelog chapters:
    `release/1.11x` branches already on `origin` and must point at the
    fork's merged/cleaned-up commit — not at `origin/release/1.11x_orig`.
 
+## Re-merging a later point release on the same branch
+
+Upstream sometimes pushes more commits to a `release/1.X` branch after it
+was already merged into `development` (e.g. 1.121.0 was merged, then
+upstream adds 1.121.1 commits to the same branch before 1.122 branches
+off). Re-running `fork-release-branch` force-pushes the refreshed tip to
+`origin/release/1.X_orig`; to bring the new commits into `development`:
+
+1. Find the commit merged last time: the second parent of the existing
+   `Merge ... release/1.X_orig ... into development` commit on
+   `development` (`git log --merges --grep "release/1.X_orig"`, then
+   `git rev-parse <merge-commit>^2`).
+2. Merge the refreshed branch again: `git merge origin/release/1.X_orig`.
+   The old tip is an ancestor of the new one, so this only pulls in the new
+   point-release commits - apply the same `extensions/copilot` exclusion
+   and validation steps above to just that delta.
+3. Changelog: don't rerun `generate-changelog-chapter.mjs <OLD> 1.X` in
+   place - it overwrites `v1.X-changelog-*.adoc` from scratch and would
+   drop the entries already recorded from the earlier merge. Instead run it
+   with the commit from step 1 as `<OLD>` against a scratch copy of the
+   chapter files (e.g. a worktree), then manually merge its new bullet(s) -
+   re-sorted case-insensitively with the existing entries - into the
+   already-committed `v1.X-changelog-*.adoc` chapters instead of
+   overwriting them. `index.adoc` needs no change since the `== 1.X`
+   section already exists.
