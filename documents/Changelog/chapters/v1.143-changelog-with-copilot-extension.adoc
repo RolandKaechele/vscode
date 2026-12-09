@@ -1,0 +1,62 @@
+= VS Code 1.143 Changelog (Full Upstream - includes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.143` into
+`release/1.142`, covering the complete upstream change set, split into the
+core/workbench changes (also applied to this fork) and the changes scoped to
+the `extensions/copilot` built-in extension (NOT applied to this fork - see
+link:v1.143-changelog-without-copilot-extension.adoc[the fork changelog] for
+what actually landed here). Each entry links to the originating pull request
+on https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+include::v1.143-changelog-without-copilot-extension.adoc[tag=core-entries]
+
+== GitHub Copilot Extension Changes (`extensions/copilot`, not applied to this fork)
+
+*  Deprecate the legacy Copilot CLI /plan setting (link:https://github.com/microsoft/vscode/pull/341206[#341206])
+*  Fix Chronicle SQL tests on CI runtimes without SQLite authorizer support (link:https://github.com/microsoft/vscode/pull/341209[#341209])
+* Add version validation check to getContextProviderAPI method
+* chat-lib: expose unified completions capability (link:https://github.com/microsoft/vscode/pull/337441[#337441])
+* copilot: dedup ADO auth-change events before rechecking repo status (link:https://github.com/microsoft/vscode/pull/339875[#339875])
+* Copilot: keep tool search for proxied no-auth sessions via text3small (link:https://github.com/microsoft/vscode/pull/341197[#341197])
+* copilot: preserve BYOK models when voice registration fails (link:https://github.com/microsoft/vscode/pull/342078[#342078])
+* copilot: remove legacy span debug event converters (link:https://github.com/microsoft/vscode/pull/342012[#342012])
+* copilot: remove unused annotated line range containers (link:https://github.com/microsoft/vscode/pull/342023[#342023])
+* copilot: remove unused authentication session helpers (link:https://github.com/microsoft/vscode/pull/342009[#342009])
+* copilot: remove unused CAPI fetched value factory (link:https://github.com/microsoft/vscode/pull/342019[#342019])
+* copilot: remove unused CLI file path helpers (link:https://github.com/microsoft/vscode/pull/342007[#342007])
+* copilot: remove unused CLI logger adapter (link:https://github.com/microsoft/vscode/pull/342006[#342006])
+* copilot: remove unused completion block parser (link:https://github.com/microsoft/vscode/pull/342016[#342016])
+* copilot: remove unused diff generation prompts and reply processor (link:https://github.com/microsoft/vscode/pull/342020[#342020])
+* copilot: remove unused execution timing decorator (link:https://github.com/microsoft/vscode/pull/342030[#342030])
+* copilot: remove unused function body outline helper (link:https://github.com/microsoft/vscode/pull/342027[#342027])
+* copilot: remove unused Markdown code block language helper (link:https://github.com/microsoft/vscode/pull/342031[#342031])
+* copilot: remove unused modules and helper APIs (link:https://github.com/microsoft/vscode/pull/342215[#342215])
+* copilot: remove unused NES completion stream splitter (link:https://github.com/microsoft/vscode/pull/342024[#342024])
+* copilot: remove unused next edit diff generator (link:https://github.com/microsoft/vscode/pull/342021[#342021])
+* copilot: remove unused request HMAC helper (link:https://github.com/microsoft/vscode/pull/342028[#342028])
+* copilot: remove unused response format converters (link:https://github.com/microsoft/vscode/pull/342018[#342018])
+* copilot: remove unused static workspace history adapters (link:https://github.com/microsoft/vscode/pull/342025[#342025])
+* copilot: remove unused stream SHA-256 helper (link:https://github.com/microsoft/vscode/pull/342029[#342029])
+* copilot: remove unused tool category lookup helper (link:https://github.com/microsoft/vscode/pull/342032[#342032])
+* copilot: remove unused truncateCode helper (link:https://github.com/microsoft/vscode/pull/342026[#342026])
+* copilot: remove unused workspace embedding index and cache (link:https://github.com/microsoft/vscode/pull/342015[#342015])
+* copilot: remove unused workspace ownership lookup (link:https://github.com/microsoft/vscode/pull/342008[#342008])
+* copilot: remove unused workspace recording slicer (link:https://github.com/microsoft/vscode/pull/342017[#342017])
+* Deprecate legacy Copilot CLI Git and worktree settings (link:https://github.com/microsoft/vscode/pull/341221[#341221])
+* Deprecate legacy Copilot CLI model and session workflow settings (link:https://github.com/microsoft/vscode/pull/341217[#341217])
+* Deprecate remaining user-facing legacy Copilot CLI settings (link:https://github.com/microsoft/vscode/pull/341240[#341240])
+* Enable execution subagent by default with GPT-5.6 Luna (link:https://github.com/microsoft/vscode/pull/340783[#340783])
+* Fix GDPR declarations for auto tiers in BYOK providers (link:https://github.com/microsoft/vscode/pull/342154[#342154])
+* Fix OpenRouter alias discovery and Anthropic alias routing
+* fix: guard Auto routing stream pushes against cancelled turns (fixes #341067) (link:https://github.com/microsoft/vscode/pull/341077[#341077])
+* Harden local Chronicle session (link:https://github.com/microsoft/vscode/pull/341170[#341170])
+* nes: feat: Add prompt template which enables only low/medium eagerness modes (link:https://github.com/microsoft/vscode/pull/340404[#340404])
+* Restore OpenRouter tool-capable model discovery filter
+* Scope content exclusion path rules to their repository (link:https://github.com/microsoft/vscode/pull/339415[#339415])
+* Use contains check for OpenRouter Anthropic model detection
