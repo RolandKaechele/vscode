@@ -1,0 +1,35 @@
+= VS Code 1.144 Changelog (Full Upstream - includes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.144` into
+`release/1.143`, covering the complete upstream change set, split into the
+core/workbench changes (also applied to this fork) and the changes scoped to
+the `extensions/copilot` built-in extension (NOT applied to this fork - see
+link:v1.144-changelog-without-copilot-extension.adoc[the fork changelog] for
+what actually landed here). Each entry links to the originating pull request
+on https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+include::v1.144-changelog-without-copilot-extension.adoc[tag=core-entries]
+
+== GitHub Copilot Extension Changes (`extensions/copilot`, not applied to this fork)
+
+* agent Host: Backfill per-session EH Copilot CLI metadata files (link:https://github.com/microsoft/vscode/pull/342776[#342776])
+* build(deps): bump hono from 4.13.7 to 4.13.13 in /extensions/copilot (link:https://github.com/microsoft/vscode/pull/342951[#342951])
+* canvases: offer user, workspace, and plugin creation scopes (link:https://github.com/microsoft/vscode/pull/342859[#342859])
+* Decouple terminal Copilot CLI and MCP bridge from legacy chat session providers (link:https://github.com/microsoft/vscode/pull/343119[#343119])
+* Make prompt file context target aware (link:https://github.com/microsoft/vscode/pull/343440[#343440])
+* NES: add appliedThenUndone rejected-edit memory mode
+* nes: add configurable xtab reasoning effort and completion token limits (link:https://github.com/microsoft/vscode/pull/342204[#342204])
+* NES: add placement, repetitions and max-count options for rejected-edit memory
+* NES: add rejectedEditsCacheScope to limit which cached suggestions a rejection marks
+* NES: add rejectedEditsOnlyFullyVisible to skip rejections the user could not fully see
+* NES: drop rejected edits followed by more than rejectedEditsMaxEditsAfter edits
+* Remove the Copilot Chat prompt override settings (link:https://github.com/microsoft/vscode/pull/343128[#343128])
+* Remove the install_extension agent tool (link:https://github.com/microsoft/vscode/pull/343120[#343120])
+* Remove the run_vscode_command agent tool (link:https://github.com/microsoft/vscode/pull/343126[#343126])
+* voice: cache GPT Live model discovery during startup (link:https://github.com/microsoft/vscode/pull/343553[#343553])
