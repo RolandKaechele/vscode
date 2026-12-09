@@ -1,0 +1,37 @@
+= VS Code 1.145 Changelog (Full Upstream - includes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.145` into
+`release/1.144`, covering the complete upstream change set, split into the
+core/workbench changes (also applied to this fork) and the changes scoped to
+the `extensions/copilot` built-in extension (NOT applied to this fork - see
+link:v1.145-changelog-without-copilot-extension.adoc[the fork changelog] for
+what actually landed here). Each entry links to the originating pull request
+on https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+include::v1.145-changelog-without-copilot-extension.adoc[tag=core-entries]
+
+== GitHub Copilot Extension Changes (`extensions/copilot`, not applied to this fork)
+
+* Add record-video skill behind experimental setting
+* build(deps): bump @hono/node-server and @modelcontextprotocol/sdk in /extensions/copilot (link:https://github.com/microsoft/vscode/pull/330883[#330883])
+* chat: hide non-user-invocable agents from the Cloud picker (link:https://github.com/microsoft/vscode/pull/345293[#345293])
+* Copilot CLI: Stop large session stores exhausting file handles (link:https://github.com/microsoft/vscode/pull/345095[#345095])
+* copilot: enable NES for all languages in the Agents window (link:https://github.com/microsoft/vscode/pull/345303[#345303])
+* copilot: remove simulation caches and flags that no stest uses (link:https://github.com/microsoft/vscode/pull/345302[#345302])
+* Fix copilot code reference output channel race (link:https://github.com/microsoft/vscode/pull/342272[#342272])
+* fix: apply #340825 feedback (link:https://github.com/microsoft/vscode/pull/345246[#345246])
+* Move to TypeScript 7.1.0 dev build (link:https://github.com/microsoft/vscode/pull/344735[#344735])
+* Prevent slow CPU enumeration in Copilot telemetry (link:https://github.com/microsoft/vscode/pull/344979[#344979])
+* Prune simulation cache after retiring legacy panel/inline simulations (link:https://github.com/microsoft/vscode/pull/344610[#344610])
+* Remove obsolete Copilot panel-chat and /explain sanity tests (link:https://github.com/microsoft/vscode/pull/344859[#344859])
+* Request confirmation before modifying chat memory (link:https://github.com/microsoft/vscode/pull/344774[#344774])
+* Require edit confirmation for configured agent and skill locations (link:https://github.com/microsoft/vscode/pull/340825[#340825])
+* Retire legacy panel and inline chat-widget simulations (link:https://github.com/microsoft/vscode/pull/344484[#344484])
+* test: add mock reset configuration and test coverage support (link:https://github.com/microsoft/vscode/pull/338159[#338159])
+* Use one endpoint for the common.tid telemetry property (link:https://github.com/microsoft/vscode/pull/344833[#344833])
