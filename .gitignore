@@ -8,6 +8,9 @@ node_modules
 .build/
 /extensionsCG/
 .vscode/extensions/**/out/
+
+# Branding planning doc, not ready to publish yet
+/documents/Branding/
 extensions/**/dist/
 src/vs/base/browser/ui/codicons/codicon/codicon.ttf
 /out*/
