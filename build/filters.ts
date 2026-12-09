@@ -27,6 +27,7 @@ export const all = Object.freeze<string[]>([
 	'!extensions/**/out*/**',
 	'!extensions/**/*-out/**',
 	'!test/**/out/**',
+	'!build/ripple/target/**',
 	'!**/node_modules/**',
 	'!**/*.js.map',
 	'!**/*.tsbuildinfo',
@@ -124,6 +125,7 @@ export const indentationFilter = Object.freeze<string[]>([
 	// except multiple specific files
 	'!**/package.json',
 	'!**/package-lock.json',
+	'!**/Cargo.lock',
 
 	// except multiple specific folders
 	'!**/codicon/**',
@@ -194,6 +196,8 @@ export const copyrightFilter = Object.freeze<string[]>([
 	'!**/*.wasm',
 	'!**/*.tiff',
 	'!**/*.provisionprofile',
+	'!**/*.toml',
+	'!**/Cargo.lock',
 	'!build/**/*.init',
 	'!build/darwin/patch-dmg.py',
 	'!build/linux/libcxx-fetcher.*',
