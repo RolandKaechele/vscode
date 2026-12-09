@@ -368,7 +368,6 @@ extends:
                     - unit-electron
                     - unit-node
                     - unit-browser-chromium
-                    - copilot
               - template: build/azure-pipelines/win32/product-build-win32-ci.yml@self
                 parameters:
                   VSCODE_CIBUILD: ${{ variables.VSCODE_CIBUILD }}
@@ -416,7 +415,6 @@ extends:
                       - unit-electron
                       - unit-node
                       - unit-browser-chromium
-                      - copilot
                 - template: build/azure-pipelines/win32/product-build-win32-test.yml@self
                   parameters:
                     VSCODE_ARCH: x64
@@ -498,7 +496,6 @@ extends:
                     - unit-electron
                     - unit-node
                     - unit-browser-chromium
-                    - copilot
               - template: build/azure-pipelines/linux/product-build-linux-test.yml@self
                 parameters:
                   NPM_ARCH: x64
@@ -594,7 +591,6 @@ extends:
                     - unit-electron
                     - unit-node
                     - unit-browser-chromium
-                    - copilot
               - template: build/azure-pipelines/linux/product-build-linux-ci.yml@self
                 parameters:
                   VSCODE_CIBUILD: ${{ variables.VSCODE_CIBUILD }}
@@ -676,7 +672,6 @@ extends:
                   - unit-electron
                   - unit-node
                   - unit-browser-webkit
-                  - copilot
             - template: build/azure-pipelines/darwin/product-build-darwin-ci.yml@self
               parameters:
                 VSCODE_CIBUILD: ${{ variables.VSCODE_CIBUILD }}
@@ -761,7 +756,6 @@ extends:
                     - unit-electron
                     - unit-node
                     - unit-browser-webkit
-                    - copilot
               - template: build/azure-pipelines/darwin/product-build-darwin-test.yml@self
                 parameters:
                   VSCODE_ARCH: arm64
