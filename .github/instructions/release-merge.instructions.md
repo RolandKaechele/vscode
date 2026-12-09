@@ -17,6 +17,15 @@ CLI/agent extension and its build/CI integration). When merging an upstream
 - Do not bring in `extensions/copilot/**`. If the merge adds this directory,
   remove it (`git rm -r --cached extensions/copilot` + delete the working
   copy) rather than keeping it.
+- A plain `git diff --name-only --diff-filter=U` only lists files with an
+  actual conflict; upstream commits that *add new files* under
+  `extensions/copilot/**` merge in cleanly with no conflict and are easy to
+  miss in the middle of a large resolution. After every conflict is
+  resolved (and again as part of the final sweep below), re-check with
+  `git status --short | Select-String 'extensions/copilot'` — this
+  reliably turns up a handful of newly-added files each cycle that need
+  the same `git reset --` + delete-from-disk treatment as the conflicted
+  ones.
 - Check for and revert any other files that reference `extensions/copilot`
   as part of the same upstream change, including:
   - Build scripts: `build/filters.ts`, `build/hygiene.ts`, `build/npm/dirs.ts`,
@@ -77,7 +86,54 @@ CLI/agent extension and its build/CI integration). When merging an upstream
   `multi_replace_string_in_file` for conflict resolution and file edits
   instead, even for large repetitive removals (e.g. stripping a whole
   copilot-only config block) — only use a terminal for read-only git/grep
-  inspection commands during a merge.
+  inspection commands during a merge. For a single large block that's
+  identical on both the removal and keep side (e.g. deleting everything
+  between the conflict markers), a short one-off Node script in `.tmp/`
+  that slices the file by line index is safer than retyping hundreds of
+  lines into `oldString`/`newString` by hand.
+- Before merging, raise git's rename-detection limit for the merge:
+  `git config merge.renameLimit 999999` (and `diff.renameLimit` for the
+  follow-up inspection diffs). A release merge can touch thousands of
+  files, which makes git silently skip exhaustive rename detection
+  (`warning: exhaustive rename detection was skipped due to too many
+  files`) and fall back to a cheaper heuristic that sometimes pairs an
+  unrelated new upstream file (or a changed existing file) with one of the
+  many deleted `extensions/copilot/**` files purely on text similarity
+  (short, boilerplate-heavy files like a copyright header plus a few lines
+  are especially prone to this). With the limit raised, these show up as
+  explicit `rename/delete` / `modify/delete` conflicts instead of being
+  silently resolved — look for `CONFLICT (rename/delete): extensions/copilot/...
+  renamed to <new path> ..., but deleted in HEAD` in the merge output. The
+  fix for each pair is almost always to `git add` the new path (the
+  conflict message says its content was "left in tree" already) while
+  leaving the old `extensions/copilot/**` path deleted.
+- After resolving conflicts (and again after `npm run compile` succeeds),
+  audit for upstream changes that git applied to neither side: compute the
+  set of files upstream added between the merge-base and `{NEW}_orig`
+  (`git diff --name-only --diff-filter=A <merge-base> origin/release/{NEW}_orig`)
+  and confirm each still exists on disk, then compute the set-difference of
+  "files our working tree changed since the merge-base" vs "files upstream
+  changed since the merge-base" (`git diff --name-only <merge-base> -- .`
+  vs `git diff --name-only <merge-base> origin/release/{NEW}_orig -- .`) —
+  anything in the second set but not the first is a file upstream touched
+  that our merge left completely untouched, which usually means a missing
+  module, a missing type/property, or a stale test expectation that
+  `typecheck-client`/`npm run compile` will surface one file at a time.
+  Restoring these is normally just `git checkout origin/release/{NEW}_orig
+  -- <path>` followed by `git add`.
+- Before accepting "theirs" for a file on the assumption that it's pure
+  upstream passthrough (the `src/vs/platform/agentHost/**`,
+  `src/vs/sessions/**`, `src/vs/workbench/contrib/chat/**` files this fork
+  never customizes), diff it against the merge-base on `development`'s own
+  side too: `git diff origin/release/{OLD}_orig HEAD -- <path>`. A
+  non-empty result means `development` added something to that file beyond
+  what plain upstream has — almost always introduced while resolving a
+  conflict in an *earlier* merge cycle, not a deliberate fork feature — and
+  blindly overwriting it with "theirs" silently drops that addition. Where
+  this happens, diff the file the other way too
+  (`git diff <merge-base> origin/release/{NEW}_orig -- <path>`, if theirs
+  also changed it) and reapply the HEAD-only delta on top of the resolved
+  content instead of discarding it.
 
 ## Changelog chapters
 
