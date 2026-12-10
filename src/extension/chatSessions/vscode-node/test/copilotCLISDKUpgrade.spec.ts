@@ -56,7 +56,7 @@ describe('CopilotCLI SDK Upgrade', function () {
 			path.join('prebuilds', 'linux-x64', 'computer.node'),
 			path.join('prebuilds', 'win32-arm64', 'computer.node'),
 			path.join('prebuilds', 'win32-x64', 'computer.node'),
-			// win32
+			// win32 native module (formerly win_error_mode)
 			path.join('prebuilds', 'win32-arm64', 'win32.node'),
 			path.join('prebuilds', 'win32-x64', 'win32.node'),
 			path.join('ripgrep', 'bin', 'darwin-arm64', 'rg'),
