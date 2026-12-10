@@ -30,8 +30,8 @@ const root = path.dirname(path.dirname(import.meta.dirname));
 // const commit = getVersion(root);
 // const sourceMappingURLBase = `https://main.vscode-cdn.net/sourcemaps/${commit}`;
 
-function minifyExtensionResources(input: Stream): Stream {
-	const jsonFilter = filter(['**/*.json', '**/*.code-snippets'], { restore: true });
+function minifyExtensionResources(input: Stream, patterns: string[] = ['**/*.json', '**/*.code-snippets']): Stream {
+	const jsonFilter = filter(patterns, { restore: true });
 	return input
 		.pipe(jsonFilter)
 		.pipe(buffer())
@@ -72,9 +72,9 @@ function fromLocal(extensionPath: string, forWeb: boolean): Stream {
 	let isBundled = false;
 
 	if (hasEsbuild) {
-		// Esbuild only does bundling so we still want to run a separate type check step
 		input = es.merge(
 			fromLocalEsbuild(extensionPath, esbuildConfigFileName),
+			// Esbuild extensions need a separate type check step
 			...getBuildRootsForExtension(extensionPath).map(root => typeCheckExtensionStream(root, forWeb)),
 		);
 		isBundled = true;
@@ -445,11 +445,7 @@ function doPackageLocalExtensionsStream(forWeb: boolean, native: boolean): Strea
 		result = localExtensionsStream;
 	} else {
 		// also include shared production node modules
-		const dependenciesStreams = getSharedExtensionDependencyFolders().map(({ folder, destination }) =>
-			gulp.src([`${folder}/**`, `!${folder}/**/{test,tests}/**`], { base: folder })
-				.pipe(filter(file => destination !== sharedTypeScriptDestination || isPackagedTypeScriptFile(file.relative.split(path.sep).join('/'))))
-				.pipe(rename(p => p.dirname = path.posix.join(destination, p.dirname!.split(path.sep).join('/'))))
-		);
+		const dependenciesStreams = getSharedExtensionDependencyFolders().map(({ folder, destination }) => getSharedExtensionDependencyStream(folder, destination));
 
 		if (dependenciesStreams.length) {
 			result = es.merge(
@@ -504,27 +500,42 @@ export function isPackagedTypeScriptFile(relativePath: string): boolean {
 
 /**
  * Returns the production dependencies of `extensions/package.json` (shared by the built-in
- * extensions) with their destination in the build: `extensions/node_modules/...`. They are a
- * member of the pnpm workspace, so a dependency can be hoisted to the root `node_modules`; such a
- * folder keeps its path relative to that `node_modules`.
+ * extensions) with their destination in the build: their folder in the layout of `extensions`
+ * (`extensions/node_modules/...`, see `layoutRoots` in `build/npm/dirs.ts`). `folder` holds the
+ * files of the package (in pnpm's virtual store with the isolated linker).
  */
 function getSharedExtensionDependencyFolders(): { folder: string; destination: string }[] {
 	const extensionsNodeModules = path.join(root, 'extensions', 'node_modules');
-	const rootNodeModules = path.join(root, 'node_modules');
 	const result = new Map<string, string>();
-	for (const folder of getProductionDependencies('extensions/')) {
-		const relative = folder.startsWith(extensionsNodeModules + path.sep) ? path.relative(extensionsNodeModules, folder) : path.relative(rootNodeModules, folder);
+	for (const { folder, source } of getProductionDependencies('extensions/')) {
+		const relative = path.relative(extensionsNodeModules, folder);
 		if (relative.startsWith('..')) {
 			throw new Error(`Unexpected location of a shared extension dependency: ${folder}`);
 		}
 		const destination = path.posix.join('extensions', 'node_modules', relative.split(path.sep).join('/'));
 		const existing = result.get(destination);
-		if (existing && existing !== folder) {
-			throw new Error(`Shared extension dependencies ${existing} and ${folder} would both be packaged at ${destination}`);
+		if (existing && existing !== source) {
+			throw new Error(`Shared extension dependencies ${existing} and ${source} would both be packaged at ${destination}`);
 		}
-		result.set(destination, folder);
+		result.set(destination, source);
 	}
 	return [...result].map(([destination, folder]) => ({ folder: path.relative(root, folder).split(path.sep).join('/'), destination }));
+}
+
+/**
+ * Returns the files of a shared extension dependency, read from `folder` and placed at
+ * `destination`. The files are moved rather than renamed, so that the filters that follow match
+ * their packaged path, and not the folder of the package in pnpm's virtual store (`.pnpm`).
+ */
+export function getSharedExtensionDependencyStream(folder: string, destination: string): Stream {
+	return gulp.src([`${folder}/**`, `!${folder}/**/{test,tests}/**`], { base: folder })
+		.pipe(filter(file => destination !== sharedTypeScriptDestination || isPackagedTypeScriptFile(file.relative.split(path.sep).join('/'))))
+		.pipe(es.mapSync((file: File) => {
+			const relative = file.relative;
+			file.base = file.cwd;
+			file.path = path.join(file.cwd, destination, relative);
+			return file;
+		}));
 }
 
 export function packageMarketplaceExtensionsStream(forWeb: boolean): Stream {
