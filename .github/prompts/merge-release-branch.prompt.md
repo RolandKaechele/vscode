@@ -52,7 +52,12 @@ extensions/copilot from release/1.116_orig" and point it at this prompt file.
    git branch "copilot-ext-{VERSION}" $commit
    ```
 3. `git checkout development-copilot-chat`, ensure the working tree is
-   clean (`git status --short`).
+   clean (`git status --short`). Also clean up leftover artifacts from
+   prior runs that `git status` won't show because they're gitignored:
+   stale `*.vsix` packages, `npm-*.log` files, and any `copilot-ext-*`
+   snapshot branches left over from an interrupted previous run
+   (`git branch --list "copilot-ext-*"`) — delete them before proceeding so
+   a failed/aborted merge doesn't silently reuse stale state.
 4. `git merge --allow-unrelated-histories "copilot-ext-{VERSION}"`. **On the
    first-ever merge, expect every overlapping file to conflict (`add/add`)
    even when nearly identical** — there's no git-recognized common ancestor
