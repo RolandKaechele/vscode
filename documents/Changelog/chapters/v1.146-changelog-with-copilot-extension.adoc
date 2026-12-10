@@ -1,0 +1,37 @@
+= VS Code 1.146 Changelog (Full Upstream - includes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.146` into
+`release/1.145`, covering the complete upstream change set, split into the
+core/workbench changes (also applied to this fork) and the changes scoped to
+the `extensions/copilot` built-in extension (NOT applied to this fork - see
+link:v1.146-changelog-without-copilot-extension.adoc[the fork changelog] for
+what actually landed here). Each entry links to the originating pull request
+on https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+include::v1.146-changelog-without-copilot-extension.adoc[tag=core-entries]
+
+== GitHub Copilot Extension Changes (`extensions/copilot`, not applied to this fork)
+
+* chat-lib: report whether an NES result is an inline completion (link:https://github.com/microsoft/vscode/pull/346566[#346566])
+* chat: restrict agent-customization skill to local sessions
+* ci: fix chat-lib pipeline for pnpm (link:https://github.com/microsoft/vscode/pull/345978[#345978])
+* ci: only run the chat-lib pipeline for changes in extensions/copilot (link:https://github.com/microsoft/vscode/pull/345996[#345996])
+* Copilot - bump node types so that they are consistent with the rest of the repository (link:https://github.com/microsoft/vscode/pull/346019[#346019])
+* copilot: declare or stop using undeclared packages (link:https://github.com/microsoft/vscode/pull/345613[#345613])
+* copilot: disable Application Insights Statsbeat in bundled builds (link:https://github.com/microsoft/vscode/pull/345653[#345653])
+* copilot: preserve HTTP correlation for incomplete Responses streams (link:https://github.com/microsoft/vscode/pull/345630[#345630])
+* copilot: propagate cloud follow-up failures to chat
+* copilot: remove dead code and dependencies (link:https://github.com/microsoft/vscode/pull/345789[#345789])
+* Decouple Copilot Cloud agent from legacy Copilot CLI code (link:https://github.com/microsoft/vscode/pull/346639[#346639])
+* Run the Copilot CLI session metadata backfill independently of the legacy session store (link:https://github.com/microsoft/vscode/pull/346691[#346691])
+* test: deduplicate repo telemetry test setup (link:https://github.com/microsoft/vscode/pull/345748[#345748])
+* test: share GitHub review test setup (link:https://github.com/microsoft/vscode/pull/345760[#345760])
+* test: share session option builder setup (link:https://github.com/microsoft/vscode/pull/345753[#345753])
+* test: share SSE processor setup (link:https://github.com/microsoft/vscode/pull/345768[#345768])
+* test: share tool loop hook setup (link:https://github.com/microsoft/vscode/pull/345763[#345763])
