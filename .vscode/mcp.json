@@ -1,28 +1,16 @@
 {
 	"servers": {
-		"vscode-automation-mcp": {
+		"vscode-playwright-mcp": {
 			"type": "stdio",
 			"command": "npm",
+			// See https://github.com/microsoft/vscode/blob/main/test/mcp/README.md for supported arguments
 			"args": [
 				"run",
-				"start-stdio"
-			],
-			"cwd": "${workspaceFolder}/test/mcp"
-		},
-		"component-explorer": {
-			"type": "stdio",
-			"command": "npm",
-			"args": [
-				"exec",
-				"--no",
+				"start-stdio",
 				"--",
-				"component-explorer",
-				"mcp",
-				"-p",
-				"./test/componentFixtures/component-explorer.json",
-				"--use-daemon",
-				"-vv"
-			]
+				"--extensionDevelopmentPath=${workspaceFolder}",
+			],
+			"cwd": "${workspaceFolder}/../vscode/test/mcp"
 		}
 	},
 	"inputs": []

@@ -1,835 +1,386 @@
 {
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"configurations": [
 		{
-			"type": "node",
-			"request": "launch",
-			"name": "Gulp Build",
-			"program": "${workspaceFolder}/node_modules/gulp/bin/gulp.js",
-			"stopOnEntry": true,
-			"args": [
-				"hygiene"
-			]
-		},
-		{
-			"type": "node",
-			"request": "attach",
-			"restart": true,
-			"name": "Attach to Extension Host",
-			"timeout": 0,
-			"port": 5870,
-			"outFiles": [
-				"${workspaceFolder}/out/**/*.js",
-				"${workspaceFolder}/extensions/*/out/**/*.js",
-				"${workspaceFolder}/extensions/copilot/dist/**/*.js"
-			]
-		},
-		{
-			"type": "node",
-			"request": "attach",
-			"restart": true,
-			"name": "Attach to Shared Process",
-			"timeout": 0,
-			"port": 5879,
-			"outFiles": [
-				"${workspaceFolder}/out/**/*.js"
-			]
-		},
-		{
-			"type": "node",
-			"request": "attach",
-			"name": "Attach to Search Process",
-			"port": 5876,
-			"outFiles": [
-				"${workspaceFolder}/out/**/*.js"
-			]
-		},
-		{
-			"type": "node",
-			"request": "attach",
-			"name": "Attach to Pty Host Process",
-			"port": 5877,
-			"outFiles": [
-				"${workspaceFolder}/out/**/*.js"
-			]
-		},
-		{
-			"type": "node",
-			"request": "attach",
-			"name": "Attach to Agent Host Process",
-			"port": 5878,
-			"restart": true,
-			"timeout": 0,
-			"outFiles": [
-				"${workspaceFolder}/out/**/*.js"
-			]
-		},
-		{
-			"type": "node",
-			"request": "attach",
-			"name": "Attach to CLI Process",
-			"port": 5874,
-			"outFiles": [
-				"${workspaceFolder}/out/**/*.js"
-			]
-		},
-		{
-			"type": "node",
-			"request": "attach",
-			"name": "Attach to Main Process",
-			"timeout": 30000,
-			"port": 5875,
-			"continueOnAttach": true,
-			"outFiles": [
-				"${workspaceFolder}/out/**/*.js"
-			],
-			"presentation": {
-				"hidden": true,
-			}
-		},
-		{
 			"type": "extensionHost",
 			"request": "launch",
-			"name": "VS Code Emmet Tests",
+			"name": "Launch Copilot Extension",
 			"runtimeExecutable": "${execPath}",
 			"args": [
-				"${workspaceFolder}/extensions/emmet/test-workspace",
-				"--extensionDevelopmentPath=${workspaceFolder}/extensions/emmet",
-				"--extensionTestsPath=${workspaceFolder}/extensions/emmet/out/test"
+				"--extensionDevelopmentPath=${workspaceFolder}"
 			],
-			"outFiles": [
-				"${workspaceFolder}/out/**/*.js"
-			],
-			"presentation": {
-				"group": "5_tests",
-				"order": 6
-			}
-		},
-		{
-			"type": "extensionHost",
-			"request": "launch",
-			"name": "VS Code Configuration Editing Tests",
-			"runtimeExecutable": "${execPath}",
-			"args": [
-				"--extensionDevelopmentPath=${workspaceFolder}/extensions/configuration-editing",
-				"--extensionTestsPath=${workspaceFolder}/extensions/configuration-editing/out/test"
-			],
-			"outFiles": [
-				"${workspaceFolder}/out/**/*.js"
-			],
-			"presentation": {
-				"group": "5_tests",
-				"order": 6
-			}
-		},
-		{
-			"type": "extensionHost",
-			"request": "launch",
-			"name": "VS Code Git Tests",
-			"runtimeExecutable": "${execPath}",
-			"args": [
-				"/tmp/my4g9l",
-				"--extensionDevelopmentPath=${workspaceFolder}/extensions/git",
-				"--extensionTestsPath=${workspaceFolder}/extensions/git/out/test"
-			],
-			"outFiles": [
-				"${workspaceFolder}/extensions/git/out/**/*.js"
-			],
-			"presentation": {
-				"group": "5_tests",
-				"order": 6
-			}
-		},
-		{
-			"type": "extensionHost",
-			"request": "launch",
-			"name": "VS Code Github Tests",
-			"runtimeExecutable": "${execPath}",
-			"args": [
-				"${workspaceFolder}/extensions/github/testWorkspace",
-				"--extensionDevelopmentPath=${workspaceFolder}/extensions/github",
-				"--extensionTestsPath=${workspaceFolder}/extensions/github/out/test"
-			],
-			"outFiles": [
-				"${workspaceFolder}/extensions/github/out/**/*.js"
-			],
-			"presentation": {
-				"group": "5_tests",
-				"order": 6
-			}
-		},
-		{
-			"type": "extensionHost",
-			"request": "launch",
-			"name": "VS Code API Tests (single folder)",
-			"runtimeExecutable": "${execPath}",
-			"args": [
-				// "${workspaceFolder}", // Uncomment for running out of sources.
-				"${workspaceFolder}/extensions/vscode-api-tests/testWorkspace",
-				"--extensionDevelopmentPath=${workspaceFolder}/extensions/vscode-api-tests",
-				"--extensionTestsPath=${workspaceFolder}/extensions/vscode-api-tests/out/singlefolder-tests",
-				"--disable-extensions"
-			],
-			"outFiles": [
-				"${workspaceFolder}/extensions/vscode-api-tests/out/**/*.js"
-			],
-			"presentation": {
-				"group": "5_tests",
-				"order": 3
-			}
-		},
-		{
-			"type": "extensionHost",
-			"request": "launch",
-			"name": "VS Code API Tests (workspace)",
-			"runtimeExecutable": "${execPath}",
-			"args": [
-				"${workspaceFolder}/extensions/vscode-api-tests/testworkspace.code-workspace",
-				"--extensionDevelopmentPath=${workspaceFolder}/extensions/vscode-api-tests",
-				"--extensionTestsPath=${workspaceFolder}/extensions/vscode-api-tests/out/workspace-tests"
-			],
-			"outFiles": [
-				"${workspaceFolder}/extensions/vscode-api-tests/out/**/*.js"
-			],
-			"presentation": {
-				"group": "5_tests",
-				"order": 4
-			}
-		},
-		{
-			"type": "extensionHost",
-			"request": "launch",
-			"name": "VS Code Tokenizer Tests",
-			"runtimeExecutable": "${execPath}",
-			"args": [
-				"${workspaceFolder}/extensions/vscode-colorize-tests/test",
-				"--extensionDevelopmentPath=${workspaceFolder}/extensions/vscode-colorize-tests",
-				"--extensionTestsPath=${workspaceFolder}/extensions/vscode-colorize-tests/out"
-			],
-			"outFiles": [
-				"${workspaceFolder}/out/**/*.js"
-			],
-			"presentation": {
-				"group": "5_tests",
-				"order": 5
-			}
-		},
-		{
-			"type": "extensionHost",
-			"request": "launch",
-			"name": "VS Code Tokenizer Performance Tests",
-			"runtimeExecutable": "${execPath}",
-			"args": [
-				"${workspaceFolder}/extensions/vscode-colorize-perf-tests/test",
-				"--extensionDevelopmentPath=${workspaceFolder}/extensions/vscode-colorize-perf-tests",
-				"--extensionTestsPath=${workspaceFolder}/extensions/vscode-colorize-perf-tests/out"
-			],
-			"outFiles": [
-				"${workspaceFolder}/out/**/*.js"
-			],
-			"presentation": {
-				"group": "5_tests",
-				"order": 6
-			}
-		},
-		{
-			"type": "chrome",
-			"request": "attach",
-			"name": "Attach to VS Code",
-			"browserAttachLocation": "workspace",
-			"port": 9222,
-			"outFiles": [
-				"${workspaceFolder}/out/**/*.js"
-			],
-			"resolveSourceMapLocations": [
-				"${workspaceFolder}/out/**/*.js"
-			],
-			"perScriptSourcemaps": "yes"
-		},
-		{
-			"type": "chrome",
-			"request": "launch",
-			"name": "Launch VS Code Internal",
-			"windows": {
-				"runtimeExecutable": "${workspaceFolder}/scripts/code.bat"
-			},
-			"osx": {
-				"runtimeExecutable": "${workspaceFolder}/scripts/code.sh"
-			},
-			"linux": {
-				"runtimeExecutable": "${workspaceFolder}/scripts/code.sh"
-			},
-			"port": 9222,
-			"timeout": 0,
+			"smartStep": true,
+			"sourceMaps": true,
+			"envFile": "${workspaceFolder}/.env",
 			"env": {
-				"VSCODE_EXTHOST_WILL_SEND_SOCKET": null,
-				"VSCODE_SKIP_PRELAUNCH": "1",
-				"VSCODE_DEV_DEBUG_OBSERVABLES": "1",
+				"COPILOT_LOG_TELEMETRY": "true",
+				"VSCODE_DEV_DEBUG": "1",
 			},
-			"cleanUp": "wholeBrowser",
-			"killBehavior": "polite",
-			"runtimeArgs": [
-				"--inspect-brk=5875",
-				"--no-cached-data",
-				"--crash-reporter-directory=${workspaceFolder}/.profile-oss/crashes",
-				// for general runtime freezes: https://github.com/microsoft/vscode/issues/127861#issuecomment-904144910
-				"--disable-features=CalculateNativeWinOcclusion",
-				"--disable-extension=vscode.vscode-api-tests"
-			],
-			"userDataDir": "${userHome}/.vscode-oss-dev",
-			"webRoot": "${workspaceFolder}",
-			"cascadeTerminateToConfigurations": [
-				"Attach to Extension Host"
-			],
-			"pauseForSourceMap": false,
 			"outFiles": [
-				"${workspaceFolder}/out/**/*.js"
+				"${workspaceFolder}/dist/**/*.js",
+				"!**/node_modules/**"
 			],
-			"browserLaunchLocation": "workspace",
 			"presentation": {
-				"hidden": true,
-			},
+				"group": "0_launch"
+			}
 		},
 		{
-			"type": "chrome",
+			"type": "extensionHost",
 			"request": "launch",
-			"name": "Launch VS Code Agents Internal",
-			"windows": {
-				"runtimeExecutable": "${workspaceFolder}/scripts/code.bat"
-			},
-			"osx": {
-				"runtimeExecutable": "${workspaceFolder}/scripts/code.sh"
-			},
-			"linux": {
-				"runtimeExecutable": "${workspaceFolder}/scripts/code.sh"
-			},
-			"port": 9222,
-			"timeout": 0,
+			"name": "Launch Copilot Extension - Watch Mode",
+			"runtimeExecutable": "${execPath}",
+			"args": [
+				"--extensionDevelopmentPath=${workspaceFolder}"
+			],
+			"smartStep": true,
+			"sourceMaps": true,
+			"preLaunchTask": "watch",
 			"env": {
-				"VSCODE_EXTHOST_WILL_SEND_SOCKET": null,
-				"VSCODE_SKIP_PRELAUNCH": "1",
-				"VSCODE_DEV_DEBUG_OBSERVABLES": "1",
+				"COPILOT_LOG_TELEMETRY": "true",
+				"VSCODE_DEV_DEBUG": "1",
 			},
-			"cleanUp": "wholeBrowser",
-			"killBehavior": "polite",
+			"outFiles": [
+				"${workspaceFolder}/dist/**/*.js",
+				"!**/node_modules/**"
+			],
+			"presentation": {
+				"group": "0_launch",
+			}
+		},
+		{
+			"type": "node",
+			"request": "launch",
+			"name": "Launch Copilot Extension - Watch Mode - Code OSS",
+			"runtimeExecutable": "${workspaceFolder}/../vscode/scripts/code.sh",
+			"windows": {
+				"runtimeExecutable": "${workspaceFolder}/../vscode/scripts/code.bat",
+			},
+			"attachSimplePort": 5870,
+			"args": [
+				"--extensionDevelopmentPath=${workspaceFolder}",
+			],
+			"smartStep": true,
+			"sourceMaps": true,
+			"preLaunchTask": "watch",
+			"env": {
+				"COPILOT_LOG_TELEMETRY": "true",
+				"VSCODE_DEV_DEBUG": "1",
+			},
+			"outFiles": [
+				"${workspaceFolder}/dist/**/*.js",
+				"!**/node_modules/**"
+			],
+			"presentation": {
+				"group": "0_launch",
+			}
+		},
+		{
+			"type": "node",
+			"request": "launch",
+			"name": "Launch Copilot Extension - Watch Mode - Agents OSS",
+			"runtimeExecutable": "${workspaceFolder}/../vscode/scripts/code.sh",
+			"windows": {
+				"runtimeExecutable": "${workspaceFolder}/../vscode/scripts/code.bat",
+			},
 			"runtimeArgs": [
-				"--inspect-brk=5875",
-				"--no-cached-data",
-				"--crash-reporter-directory=${workspaceFolder}/.profile-oss/crashes",
-				// for general runtime freezes: https://github.com/microsoft/vscode/issues/127861#issuecomment-904144910
-				"--disable-features=CalculateNativeWinOcclusion",
-				"--disable-extension=vscode.vscode-api-tests",
 				"--agents"
 			],
-			"userDataDir": "${userHome}/.vscode-oss-agents-dev",
-			"webRoot": "${workspaceFolder}",
-			"cascadeTerminateToConfigurations": [
-				"Attach to Extension Host"
+			"attachSimplePort": 5870,
+			"args": [
+				"--extensionDevelopmentPath=${workspaceFolder}",
 			],
-			"pauseForSourceMap": false,
-			"outFiles": [
-				"${workspaceFolder}/out/**/*.js"
-			],
-			"browserLaunchLocation": "workspace",
-			"presentation": {
-				"hidden": true,
-			},
-		},
-		{
-			// To debug observables you also need the extension "ms-vscode.debug-value-editor"
-			"type": "chrome",
-			"request": "launch",
-			"name": "Launch VS Code Internal (Hot Reload)",
-			"windows": {
-				"runtimeExecutable": "${workspaceFolder}/scripts/code.bat"
-			},
-			"osx": {
-				"runtimeExecutable": "${workspaceFolder}/scripts/code.sh"
-			},
-			"linux": {
-				"runtimeExecutable": "${workspaceFolder}/scripts/code.sh"
-			},
-			"port": 9222,
-			"timeout": 0,
+			"smartStep": true,
+			"sourceMaps": true,
+			"preLaunchTask": "watch",
 			"env": {
-				"VSCODE_EXTHOST_WILL_SEND_SOCKET": null,
-				"VSCODE_SKIP_PRELAUNCH": "1",
+				"COPILOT_LOG_TELEMETRY": "true",
 				"VSCODE_DEV_DEBUG": "1",
-				"VSCODE_DEV_SERVER_URL": "http://localhost:5199/build/vite/workbench-vite-electron.html",
-				"DEV_WINDOW_SRC": "http://localhost:5199/build/vite/workbench-vite-electron.html",
-				"VSCODE_DEV_DEBUG_OBSERVABLES": "1",
-				"VSCODE_DEV": "1"
-			},
-			"cleanUp": "wholeBrowser",
-			"runtimeArgs": [
-				"--inspect-brk=5875",
-				"--no-cached-data",
-				"--crash-reporter-directory=${workspaceFolder}/.profile-oss/crashes",
-				// for general runtime freezes: https://github.com/microsoft/vscode/issues/127861#issuecomment-904144910
-				"--disable-features=CalculateNativeWinOcclusion",
-				"--disable-extension=vscode.vscode-api-tests"
-			],
-			"userDataDir": "${userHome}/.vscode-oss-dev",
-			"webRoot": "${workspaceFolder}",
-			"cascadeTerminateToConfigurations": [
-				"Attach to Extension Host"
-			],
-			"pauseForSourceMap": false,
-			"outFiles": [
-				"${workspaceFolder}/out/**/*.js"
-			],
-			"browserLaunchLocation": "workspace",
-			"presentation": {
-				"hidden": true,
-			},
-			"preLaunchTask": "Launch Monaco Editor Vite"
-		},
-		{
-			"type": "node",
-			"request": "launch",
-			"name": "VS Code Server (Web)",
-			"runtimeExecutable": "${workspaceFolder}/scripts/code-server.sh",
-			"windows": {
-				"runtimeExecutable": "${workspaceFolder}/scripts/code-server.bat",
 			},
 			"outFiles": [
-				"${workspaceFolder}/out/**/*.js"
+				"${workspaceFolder}/dist/**/*.js",
+				"!**/node_modules/**"
 			],
 			"presentation": {
-				"group": "0_vscode",
-				"order": 2
+				"group": "0_launch",
 			}
 		},
 		{
+			// See `launchConfigName` in file://./extensions/visualization-runner/extension.ts
+			"name": "Test Visualization Runner",
 			"type": "node",
 			"request": "launch",
-			"name": "VS Code Agent Host",
-			"outputCapture": "std",
-			"program": "./scripts/code-agent-host.js",
-			"args": ["--port", "7777", "--without-connection-token"],
-			"outFiles": [
-				"${workspaceFolder}/out/**/*.js"
-			],
+			"program": "${workspaceRoot}/test/testVisualizationRunner.ts",
+			"runtimeExecutable": "${workspaceRoot}/node_modules/.bin/tsx",
 			"presentation": {
-				"group": "0_vscode",
-				"order": 2
-			}
-		},
-		{
-			"type": "node",
-			"request": "launch",
-			"name": "Main Process",
-			"attachSimplePort": 5875,
-			"enableContentValidation": false,
-			"runtimeExecutable": "${workspaceFolder}/scripts/code.sh",
-			"windows": {
-				"runtimeExecutable": "${workspaceFolder}/scripts/code.bat",
+				"group": "1_launch"
 			},
-			"runtimeArgs": [
-				"--inspect-brk=5875",
-				"--no-cached-data",
-			],
-			"outFiles": [
-				"${workspaceFolder}/out/**/*.js"
-			],
-			"presentation": {
-				"group": "1_vscode",
-				"order": 1
-			}
 		},
 		{
-			"type": "chrome",
-			"request": "launch",
-			"outFiles": [],
-			"perScriptSourcemaps": "yes",
-			"name": "VS Code Server (Web, Chrome)",
-			"url": "http://localhost:8080?tkn=dev-token",
-			"preLaunchTask": "Run code server",
-			"presentation": {
-				"group": "0_vscode",
-				"order": 3
-			}
-		},
-		{
-			"type": "msedge",
-			"request": "launch",
-			"outFiles": [],
-			"perScriptSourcemaps": "yes",
-			"name": "VS Code Server (Web, Edge)",
-			"url": "http://localhost:8080?tkn=dev-token",
-			"pauseForSourceMap": false,
-			"preLaunchTask": "Run code server",
-			"presentation": {
-				"group": "0_vscode",
-				"order": 3
-			}
-		},
-		{
-			"type": "chrome",
-			"request": "launch",
-			"outFiles": [],
-			"perScriptSourcemaps": "yes",
-			"name": "VS Code Web (Chrome)",
-			"url": "http://localhost:8080",
-			"preLaunchTask": "Run code web",
-			"presentation": {
-				"group": "0_vscode",
-				"order": 3
-			}
-		},
-		{
-			"type": "msedge",
-			"request": "launch",
-			"outFiles": [],
-			"perScriptSourcemaps": "yes",
-			"name": "VS Code Web (Edge)",
-			"url": "http://localhost:8080",
-			"pauseForSourceMap": false,
-			"preLaunchTask": "Run code web",
-			"presentation": {
-				"group": "0_vscode",
-				"order": 3
-			}
-		},
-		{
+			// See `launchConfigName` in file://./extensions/test-extension/main.ts
+			"name": "Test Visualization Runner STests",
 			"type": "node",
 			"request": "launch",
-			"name": "Git Unit Tests",
-			"program": "${workspaceFolder}/extensions/git/node_modules/mocha/bin/_mocha",
-			"stopOnEntry": false,
-			"cwd": "${workspaceFolder}/extensions/git",
-			"outFiles": [
-				"${workspaceFolder}/extensions/git/out/**/*.js"
-			],
+			"program": "${workspaceRoot}/test/testVisualizationRunnerSTest.ts",
+			"runtimeExecutable": "${workspaceRoot}/node_modules/.bin/tsx",
 			"presentation": {
-				"group": "5_tests",
-				"order": 10
-			}
+				"group": "1_launch"
+			},
 		},
 		{
-			"type": "node",
-			"request": "launch",
-			"name": "HTML Server Unit Tests",
-			"program": "${workspaceFolder}/extensions/html-language-features/server/test/index.js",
-			"stopOnEntry": false,
-			"cwd": "${workspaceFolder}/extensions/html-language-features/server",
-			"outFiles": [
-				"${workspaceFolder}/extensions/html-language-features/server/out/**/*.js"
-			],
-			"presentation": {
-				"group": "5_tests",
-				"order": 10
-			}
-		},
-		{
-			"type": "node",
-			"request": "launch",
-			"name": "CSS Server Unit Tests",
-			"program": "${workspaceFolder}/extensions/css-language-features/server/test/index.js",
-			"stopOnEntry": false,
-			"cwd": "${workspaceFolder}/extensions/css-language-features/server",
-			"outFiles": [
-				"${workspaceFolder}/extensions/css-language-features/server/out/**/*.js"
-			],
-			"presentation": {
-				"group": "5_tests",
-				"order": 10
-			}
-		},
-		{
+			"name": "Extension tests",
 			"type": "extensionHost",
 			"request": "launch",
-			"name": "Markdown Extension Tests",
-			"runtimeExecutable": "${execPath}",
-			"args": [
-				"${workspaceFolder}/extensions/markdown-language-features/test-workspace",
-				"--extensionDevelopmentPath=${workspaceFolder}/extensions/markdown-language-features",
-				"--extensionTestsPath=${workspaceFolder}/extensions/markdown-language-features/out/test"
-			],
+			"testConfiguration": "${workspaceFolder}/.vscode-test.mjs",
+			"sourceMaps": true,
+			"smartStep": true,
+			"envFile": "${workspaceFolder}/.env",
+			"internalConsoleOptions": "openOnSessionStart",
 			"outFiles": [
-				"${workspaceFolder}/extensions/markdown-language-features/out/**/*.js"
+				"${workspaceFolder}/dist/**/*.js",
+				"!**/node_modules/**"
 			],
 			"presentation": {
-				"group": "5_tests",
-				"order": 7
+				"group": "1_launch"
+			},
+		},
+		{
+			"name": "Run simulation tests",
+			"internalConsoleOptions": "openOnSessionStart",
+			"runtimeExecutable": "npm",
+			"args": [
+				"run",
+				"simulate",
+				"--",
+				"-n=1",
+				"-p=1"
+			],
+			"request": "launch",
+			"type": "node",
+			"presentation": {
+				"group": "1_launch"
 			}
 		},
 		{
-			"type": "extensionHost",
-			"request": "launch",
-			"name": "TypeScript Extension Tests",
-			"runtimeExecutable": "${execPath}",
+			"name": "Run tool call s-test",
+			"internalConsoleOptions": "openOnSessionStart",
+			"runtimeExecutable": "npm",
 			"args": [
-				"${workspaceFolder}/extensions/typescript-language-features/test-workspace",
-				"--extensionDevelopmentPath=${workspaceFolder}/extensions/typescript-language-features",
-				"--extensionTestsPath=${workspaceFolder}/extensions/typescript-language-features/out/test"
+				"run",
+				"simulate",
+				"--",
+				"--verbose",
+				"-n=1",
+				"-p=1",
+				"--sidebar",
+				"--scenario-test=toolcall.stest",
+				"--external-scenarios=${workspaceFolder}/test/toolcalls",
+				"--output=${workspaceFolder}/test/out/"
+
 			],
-			"outFiles": [
-				"${workspaceFolder}/extensions/typescript-language-features/out/**/*.js"
-			],
+			"request": "launch",
+			"type": "node",
 			"presentation": {
-				"group": "5_tests",
-				"order": 8
+				"group": "1_launch"
 			}
 		},
 		{
 			"type": "node",
+			"name": "Postinstall",
 			"request": "launch",
-			"name": "Run Unit Tests",
-			"program": "${workspaceFolder}/test/unit/electron/index.js",
-			"runtimeExecutable": "${workspaceFolder}/.build/electron/Code - OSS.app/Contents/MacOS/Code - OSS",
-			"windows": {
-				"runtimeExecutable": "${workspaceFolder}/.build/electron/Code - OSS.exe"
-			},
-			"linux": {
-				"runtimeExecutable": "${workspaceFolder}/.build/electron/code-oss"
-			},
-			"outputCapture": "std",
+			"runtimeExecutable": "npm",
 			"args": [
+				"run",
+				"postinstall"
+			],
+			"presentation": {
+				"group": "1_launch"
+			}
+		},
+		{
+			"name": "Debug Simulation Workbench UI",
+			"type": "chrome",
+			"request": "launch",
+			"runtimeExecutable": "${workspaceRoot}/node_modules/.bin/electron",
+			"windows": {
+				"runtimeExecutable": "${workspaceRoot}/node_modules/.bin/electron.cmd"
+			},
+			"runtimeArgs": [
+				"${workspaceRoot}/script/electron/simulationWorkbenchMain.js",
 				"--remote-debugging-port=9222"
 			],
-			"cwd": "${workspaceFolder}",
-			"outFiles": [
-				"${workspaceFolder}/out/**/*.js"
-			],
-			"cascadeTerminateToConfigurations": [
-				"Attach to VS Code"
-			],
-			"env": {
-				"MOCHA_COLORS": "true"
-			},
+			"webRoot": "${workspaceRoot}",
 			"presentation": {
-				"hidden": true
+				"group": "1_launch"
 			}
 		},
 		{
+			"name": "Simulation Workbench - Renderer process",
+			"type": "chrome",
+			"request": "attach",
+			"webRoot": "${workspaceFolder}",
+			"port": 9222,
+			"presentation": {
+				"group": "1_launch"
+			},
+		},
+		{
+			"name": "Simulation Workbench - Main process",
 			"type": "node",
 			"request": "launch",
-			"name": "Run Unit Tests For Current File",
-			"program": "${workspaceFolder}/test/unit/electron/index.js",
-			"runtimeExecutable": "${workspaceFolder}/.build/electron/Code - OSS.app/Contents/MacOS/Code - OSS",
+			"cwd": "${workspaceFolder}",
+			"runtimeExecutable": "${workspaceFolder}/node_modules/.bin/electron",
 			"windows": {
-				"runtimeExecutable": "${workspaceFolder}/.build/electron/Code - OSS.exe"
+				"runtimeExecutable": "${workspaceFolder}/node_modules/.bin/electron.cmd"
 			},
-			"linux": {
-				"runtimeExecutable": "${workspaceFolder}/.build/electron/code-oss"
-			},
-			"cascadeTerminateToConfigurations": [
-				"Attach to VS Code"
-			],
-			"outputCapture": "std",
 			"args": [
-				"--remote-debugging-port=9222",
-				"--run",
-				"${relativeFile}"
+				"${workspaceRoot}/script/electron/simulationWorkbenchMain.js",
+				"--remote-debugging-port=9222"
 			],
-			"cwd": "${workspaceFolder}",
-			"outFiles": [
-				"${workspaceFolder}/out/**/*.js"
-			],
-			"env": {
-				"MOCHA_COLORS": "true"
-			},
+			"autoAttachChildProcesses": true,
 			"presentation": {
-				"hidden": true
+				"group": "1_launch"
+			},
+		},
+		{
+			"type": "node",
+			"request": "launch",
+			"name": "Debug Test Script",
+			"runtimeExecutable": "npm",
+			"args": [
+				"run",
+				"test"
+			],
+			"console": "integratedTerminal",
+			"internalConsoleOptions": "neverOpen"
+		},
+		{
+			"type": "node",
+			"request": "launch",
+			"name": "Debug chat-lib vitest",
+			"cwd": "${workspaceFolder}/chat-lib",
+			"runtimeExecutable": "${workspaceFolder}/chat-lib/node_modules/.bin/vitest",
+			"runtimeArgs": [
+				"run",
+				"--reporter=verbose"
+			],
+			"console": "integratedTerminal",
+			"internalConsoleOptions": "neverOpen",
+			"skipFiles": [
+				"<node_internals>/**"
+			],
+			"presentation": {
+				"group": "1_launch"
 			}
 		},
 		{
 			"type": "node",
 			"request": "launch",
-			"name": "Launch Smoke Test",
-			"program": "${workspaceFolder}/test/smoke/test/index.js",
-			"cwd": "${workspaceFolder}/test/smoke",
-			"timeout": 240000,
-			"args": [
-				"-l",
-				"${workspaceFolder}/.build/electron/Code - OSS.app/Contents/MacOS/Code - OSS"
+			"name": "Debug vitest",
+			"cwd": "${workspaceFolder}",
+			"runtimeExecutable": "${workspaceFolder}/node_modules/.bin/vitest",
+			"runtimeArgs": [
+				"run",
+				"--reporter=verbose"
 			],
-			"outFiles": [
-				"${cwd}/out/**/*.js"
+			"console": "integratedTerminal",
+			"internalConsoleOptions": "neverOpen",
+			"skipFiles": [
+				"<node_internals>/**"
 			],
-			"env": {
-				"NODE_ENV": "development",
-				"VSCODE_DEV": "1",
-				"VSCODE_CLI": "1"
+			"presentation": {
+				"group": "1_launch"
 			}
 		},
 		{
-			"name": "Launch Built-in Extension",
 			"type": "extensionHost",
 			"request": "launch",
+			"name": "Launch Copilot Extension - TS Server in Debug Mode",
 			"runtimeExecutable": "${execPath}",
 			"args": [
-				"--extensionDevelopmentPath=${workspaceRoot}/extensions/debug-auto-launch"
-			]
-		},
-		{
-			"name": "Monaco Editor - Playground",
-			"type": "chrome",
-			"request": "launch",
-			"url": "https://microsoft.github.io/monaco-editor/playground.html?source=http%3A%2F%2Flocalhost%3A5199%2Fbuild%2Fvite%2Findex.ts%3Fesm#example-creating-the-editor-hello-world",
-			"preLaunchTask": "Launch Monaco Editor Vite",
+				"--extensionDevelopmentPath=${workspaceFolder}"
+			],
+			"smartStep": true,
+			"sourceMaps": true,
+			"envFile": "${workspaceFolder}/.env",
+			"env": {
+				"COPILOT_LOG_TELEMETRY": "true",
+				"TSS_REMOTE_DEBUG": "9223",
+				"TSS_DEBUG": "9223",
+			},
+			"outFiles": [
+				"${workspaceFolder}/dist/**/*.js",
+				"!**/node_modules/**"
+			],
 			"presentation": {
-				"group": "monaco",
-				"order": 4
+				"group": "2_launch"
 			}
 		},
 		{
-			"name": "Component Explorer (Edge)",
-			"type": "msedge",
-			"request": "launch",
-			"url": "http://localhost:5337/___explorer",
-			"preLaunchTask": "Component Explorer Server",
+			"name": "Attach to TypeScript Server",
+			"type": "node",
+			"request": "attach",
+			"port": 9223,
+			"outFiles": [
+				"${workspaceFolder}/node_modules/@vscode/copilot-typescript-server-plugin/dist/**/*.js",
+			],
 			"presentation": {
-				"group": "1_component_explorer",
-				"order": 4
+				"group": "2_launch"
 			}
 		},
 		{
-			"name": "Component Explorer (Chrome)",
-			"type": "chrome",
-			"request": "launch",
-			"url": "http://localhost:5337/___explorer",
-			"preLaunchTask": "Component Explorer Server",
+			"name": "Attach to Extension Host - Code OSS",
+			"type": "node",
+			"request": "attach",
+			"restart": true,
+			"timeout": 0,
+			"port": 5870,
+			"sourceMaps": true,
+			"outFiles": [
+				"${workspaceFolder}/../vscode/out/**/*.js",
+				"${workspaceFolder}/../vscode/extensions/*/out/**/*.js",
+				"${workspaceFolder}/dist/**/*.js",
+				"!**/node_modules/**"
+			],
 			"presentation": {
-				"group": "1_component_explorer",
-				"order": 4
+				"group": "2_launch"
 			}
 		},
 		{
-			"name": "Monaco Editor - Self Contained Diff Editor",
-			"type": "chrome",
+			"name": "Run Completions-Core Extension Tests",
+			"type": "extensionHost",
 			"request": "launch",
-			"url": "http://localhost:5199/build/vite/index.html",
-			"preLaunchTask": "Launch Monaco Editor Vite",
+			"args": [
+				"--extensionDevelopmentPath=${workspaceFolder}",
+				"--extensionTestsPath=${workspaceFolder}/src/extension/completions-core/vscode-node/extension/test/run",
+				"--disable-extensions"
+			],
+			"env": {
+				"TSX_TSCONFIG_PATH": "${workspaceFolder}/tsconfig.json",
+				"VITEST": "true"
+			},
+			"internalConsoleOptions": "openOnSessionStart",
+			"outFiles": [
+				"${workspaceFolder}/**/*.ts",
+				"${workspaceFolder}/dist/**/*.js",
+				"!**/node_modules/**"
+			],
+			"autoAttachChildProcesses": true,
 			"presentation": {
-				"group": "monaco",
-				"order": 4
+				"group": "1_launch"
 			}
 		},
-		{
-			"name": "Monaco Editor - Workbench",
-			"type": "chrome",
-			"request": "launch",
-			"url": "http://localhost:5199/build/vite/workbench-vite.html",
-			"preLaunchTask": "Launch Monaco Editor Vite",
-			"presentation": {
-				"group": "monaco",
-				"order": 4
-			}
-		}
 	],
 	"compounds": [
 		{
-			"name": "VS Code",
+			"name": "Simulation Workbench",
+			"configurations": [
+				"Simulation Workbench - Main process",
+				"Simulation Workbench - Renderer process"
+			],
 			"stopAll": true,
-			"configurations": [
-				"Launch VS Code Internal",
-				"Attach to Main Process",
-				"Attach to Extension Host",
-				"Attach to Shared Process",
-				"Attach to Agent Host Process"
-			],
-			"preLaunchTask": "Ensure Prelaunch Dependencies",
 			"presentation": {
-				"group": "0_vscode",
-				"order": 1
+				"group": "1_launch"
 			}
-		},
-		{
-			"name": "VS Code Agents",
-			"stopAll": true,
-			"configurations": [
-				"Launch VS Code Agents Internal",
-				"Attach to Main Process",
-				"Attach to Extension Host",
-				"Attach to Shared Process",
-			],
-			"preLaunchTask": "Ensure Prelaunch Dependencies",
-			"presentation": {
-				"group": "0_vscode",
-				"order": 1
-			}
-		},
-		{
-			"name": "VS Code (Hot Reload)",
-			"stopAll": true,
-			"configurations": [
-				"Launch VS Code Internal (Hot Reload)",
-				"Attach to Main Process",
-				"Attach to Extension Host",
-				"Attach to Shared Process",
-			],
-			"preLaunchTask": "Ensure Prelaunch Dependencies",
-			"presentation": {
-				"group": "0_vscode",
-				"order": 1
-			}
-		},
-		{
-			"name": "Search, Renderer, and Main processes",
-			"configurations": [
-				"Launch VS Code Internal",
-				"Attach to Main Process",
-				"Attach to Search Process"
-			],
-			"presentation": {
-				"group": "1_vscode",
-				"order": 4
-			}
-		},
-		{
-			"name": "Renderer, Extension Host, and Main processes",
-			"configurations": [
-				"Launch VS Code Internal",
-				"Attach to Main Process",
-				"Attach to Extension Host"
-			],
-			"presentation": {
-				"group": "1_vscode",
-				"order": 3
-			}
-		},
-		{
-			"name": "Debug Unit Tests",
-			"configurations": [
-				"Attach to VS Code",
-				"Run Unit Tests"
-			],
-			"presentation": {
-				"group": "1_vscode",
-				"order": 2
-			}
-		},
-		{
-			"name": "Debug Unit Tests (Current File)",
-			"configurations": [
-				"Attach to VS Code",
-				"Run Unit Tests For Current File"
-			],
-			"presentation": {
-				"group": "1_vscode",
-				"order": 2
-			}
-		},
-		{
-			"name": "Renderer and Main processes",
-			"stopAll": true,
-			"configurations": [
-				"Launch VS Code Internal",
-				"Attach to Main Process"
-			],
-			"preLaunchTask": "Ensure Prelaunch Dependencies"
-		},
-		{
-			"name": "Renderer and Agent Host processes",
-			"stopAll": true,
-			"configurations": [
-				"Launch VS Code Internal",
-				"Attach to Main Process",
-				"Attach to Agent Host Process"
-			],
-			"preLaunchTask": "Ensure Prelaunch Dependencies"
-		},
+		}
 	]
 }

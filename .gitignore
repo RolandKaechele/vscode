@@ -1,36 +1,53 @@
 .DS_Store
-.cache
-npm-debug.log
-Thumbs.db
+.vscode-test/
+.vscode-test-web/
 node_modules/
-.tmp/
-.build/
-.vscode/extensions/**/out/
-extensions/**/dist/
-src/vs/base/browser/ui/codicons/codicon/codicon.ttf
-/out*/
-/extensions/**/out/
-build/node_modules
-build/darwin/.dmgbuild
+dist/
+dist-sourcemaps/
+
+# created by simulation
+.simulation
+
+# stores wasm and other build files
+.build
+
+# created by python scripts
+__pycache__/
+.venv*
+.ruff_cache/
+*.egg-info/
+
+# Secret token files
+/.env
+*.token
+
+# Test infra
+test/simulation/language/harness/
+
+# localization files are generated in the build
+l10n/
+
+# vitest --coverage
 coverage/
-test_data/
-test-results/
-test-results.xml
-vscode.lsif
-vscode.db
-/.profile-oss
-/cli/target
-/cli/openssl
-product.overrides.json
-*.snap.actual
-*.tsbuildinfo
-.vscode-test
-vscode-telemetry-docs/
-test-output.json
-test/componentFixtures/.screenshots/*
-!test/componentFixtures/.screenshots/baseline/
-dist
-.playwright-cli
+
+# Base cache database (GC mode)
+test/simulation/cache/_base.sqlite
+
+test/aml/out
+
+# Ignore files in huksy (else we always end up with files when creating worktrees)
+.husky/_/
+
+# claude
+.claude/settings.local.json
+
+# VS Code extension debug profile (agent-browser automation)
+.vscode-ext-debug/
+
+# playwright
+.playwright-mcp/
+
+# Chat customizations
 .claude/
 .agents/agents/*.local.md
 .github/agents/*.local.md
@@ -44,3 +61,4 @@ dist
 .github/prompts/*.local.prompt.md
 .agents/skills/.local/
 .github/skills/.local/
+*.vsix

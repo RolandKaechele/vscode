@@ -1,214 +1,142 @@
 {
-	// --- Chat ---
-	"inlineChat.enableV2": true,
-	"inlineChat.affordance": "editor",
-	"inlineChat.renderMode": "hover",
-	"chat.tools.terminal.autoApprove": {
-		"scripts/test.bat": true,
-		"scripts/test.sh": true,
-		"scripts/test-integration.bat": true,
-		"scripts/test-integration.sh": true,
+	"files.trimTrailingWhitespace": true,
+	"[typescript][typescriptreact][javascript]": {
+		"editor.insertSpaces": false,
+		"editor.formatOnSave": true,
+		"editor.codeActionsOnSave": {
+			"source.organizeImports": "always"
+		}
 	},
-	"chat.tools.edits.autoApprove": {
-		".github/skills/azure-pipelines/azure-pipeline.ts": false
-	},
-	"chat.editing.explainChanges.enabled": true,
-	// --- Editor ---
-	"editor.insertSpaces": false,
-	"editor.experimental.asyncTokenization": true,
-	"editor.experimental.asyncTokenizationVerification": true,
-	"editor.occurrencesHighlightDelay": 0,
-	// "editor.experimental.preferTreeSitter.typescript": true,
-	// "editor.experimental.preferTreeSitter.regex": true,
-	// "editor.experimental.preferTreeSitter.css": true,
-	// --- Language Specific ---
-	"[plaintext]": {
+	"[json]": {
+		"editor.defaultFormatter": "esbenp.prettier-vscode",
+		"editor.formatOnSave": true,
 		"files.insertFinalNewline": false
 	},
-	"[typescript]": {
+	"[jsonc]": {
+		"editor.defaultFormatter": "esbenp.prettier-vscode",
 		"editor.formatOnSave": true
 	},
-	"[javascript]": {
+	"[yaml]": {
+		"editor.defaultFormatter": "esbenp.prettier-vscode",
 		"editor.formatOnSave": true
 	},
-	"[rust]": {
-		"editor.defaultFormatter": "rust-lang.rust-analyzer",
+	"[markdown]": {
+		"editor.defaultFormatter": "esbenp.prettier-vscode",
+		"editor.formatOnSave": true
+	},
+	"[python]": {
+		"editor.defaultFormatter": "charliermarsh.ruff",
 		"editor.formatOnSave": true,
+		"editor.codeActionsOnSave": {
+			"source.organizeImports": "explicit"
+		}
 	},
-	"[github-issues]": {
-		"editor.wordWrap": "on"
+	"search.exclude": {
+		"**/*.egg-info/**/*": true,
+		"src/base/util/*.bpe": true,
+		"src/base/util/tokenizer_*.json": true,
+		"src/extension/chatSessions/vscode-node/test/fixtures/**": true,
+		"src/extension/completions-core/dist": true,
+		"src/extension/prompts/node/test/fixtures/**/*": true,
+		"src/extension/test/node/fixtures/**/*": true,
+		"src/platform/parser/test/node/fixtures/**/*": true,
+		"test/simulation/fixtures": true
 	},
-	// --- Files ---
-	"files.trimTrailingWhitespace": true,
-	"files.insertFinalNewline": true,
-	"files.exclude": {
-		".git": true,
-		".build": true,
-		".profile-oss": true,
-		"**/.DS_Store": true,
+	"files.watcherExclude": {
+		".simulation": true,
 		".vscode-test": true,
-		"cli/target": true,
-		"build/**/*.js.map": true,
-		"build/**/*.js": {
-			"when": "$(basename).ts"
-		},
-	},
-	"files.associations": {
-		"cglicenses.json": "jsonc",
-		"*.tst": "typescript"
+		".build": true,
 	},
 	"files.readonlyInclude": {
-		"**/node_modules/**/*.*": true,
-		"**/yarn.lock": true,
-		"**/package-lock.json": true,
-		"**/Cargo.lock": true,
-		"out/**": true,
-		"out-build/**": true,
-		"out-vscode/**": true,
-		"out-vscode-reh/**": true,
-		"extensions/**/dist/**": true,
-		"extensions/**/out/**": true,
-		"extensions/terminal-suggest/src/completions/upstream/**": true,
-		"test/smoke/out/**": true,
-		"test/automation/out/**": true,
-		"src/vs/platform/agentHost/common/state/protocol/**": true,
-		"test/integration/browser/out/**": true,
-		// "src/vs/sessions/**": true
+		"src/util/vs/**": true,
+		"test/simulation/cache/base.sqlite": true
 	},
-	// --- Search ---
-	"search.exclude": {
-		"**/node_modules": true,
-		"cli/target/**": true,
-		".build/**": true,
-		"out/**": true,
-		"out-build/**": true,
-		"out-vscode/**": true,
-		"i18n/**": true,
-		"extensions/**/dist/**": true,
-		"extensions/**/out/**": true,
-		"test/smoke/out/**": true,
-		"test/automation/out/**": true,
-		"test/integration/browser/out/**": true,
-		"src/vs/base/test/common/filters.perf.data.js": true,
-		"src/vs/base/test/node/uri.perf.data.txt": true,
-		"src/vs/workbench/api/test/browser/extHostDocumentData.test.perf-data.ts": true,
-		"src/vs/base/test/node/uri.test.data.txt": true,
-		"src/vs/editor/test/node/diffing/fixtures/**": true,
-		"build/loader.min": true,
-		"**/*.snap": true,
-	},
-	// --- TypeScript ---
-	"js/ts.experimental.useTsgo": true,
-	"js/ts.tsdk.path": "node_modules/typescript/lib",
-	"js/ts.preferences.importModuleSpecifier": "relative",
-	"js/ts.preferences.quoteStyle": "single",
-	"js/ts.tsc.autoDetect": "off",
-	"js/ts.preferences.autoImportFileExcludePatterns": [
-		"@xterm/xterm",
-		"@xterm/headless",
-		"node-pty",
-		"vscode-notebook-renderer",
-		"src/vs/workbench/workbench.web.main.internal.ts"
-	],
-	// --- Languages ---
-	"json.schemas": [
-		{
-			"fileMatch": [
-				"cgmanifest.json"
-			],
-			"url": "https://www.schemastore.org/component-detection-manifest.json",
-		},
-		{
-			"fileMatch": [
-				"cglicenses.json"
-			],
-			"url": "./.vscode/cglicenses.schema.json"
-		}
-	],
-	"css.format.spaceAroundSelectorSeparator": true,
-	// --- Git ---
-	"git.ignoreLimitWarning": true,
 	"git.branchProtection": [
 		"main",
-		"main-*",
-		"distro",
 		"release/*"
 	],
 	"git.branchProtectionPrompt": "alwaysCommitToNewBranch",
 	"git.branchRandomName.enable": true,
-	"git.pullBeforeCheckout": true,
-	"git.mergeEditor": true,
+	"githubPullRequests.assignCreated": "${user}",
+	"githubPullRequests.defaultMergeMethod": "squash",
+	"githubPullRequests.ignoredPullRequestBranches": [
+		"main"
+	],
+	"typescript.preferences.quoteStyle": "single",
+	"typescript.format.enable": true,
+	"typescript.format.insertSpaceAfterCommaDelimiter": true,
+	"typescript.format.insertSpaceAfterSemicolonInForStatements": true,
+	"typescript.format.insertSpaceBeforeAndAfterBinaryOperators": true,
+	"typescript.format.insertSpaceAfterKeywordsInControlFlowStatements": true,
+	"typescript.format.insertSpaceAfterFunctionKeywordForAnonymousFunctions": true,
+	"typescript.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyParenthesis": false,
+	"typescript.format.insertSpaceAfterOpeningAndBeforeClosingNonemptyBrackets": false,
+	"typescript.format.insertSpaceAfterOpeningAndBeforeClosingTemplateStringBraces": false,
+	"typescript.format.insertSpaceAfterOpeningAndBeforeClosingEmptyBraces": true,
+	"typescript.format.insertSpaceBeforeFunctionParenthesis": false,
+	"typescript.format.placeOpenBraceOnNewLineForFunctions": false,
+	"typescript.format.placeOpenBraceOnNewLineForControlBlocks": false,
+	"json.schemas": [
+		{
+			"fileMatch": [
+				"**/*.conversation.json"
+			],
+			"url": "./.vscode/conversation.schema.json"
+		},
+		{
+			"fileMatch": [
+				"**/*.state.json"
+			],
+			"url": "./.vscode/state.schema.json"
+		}
+	],
+	"git.detectSubmodules": false,
+	"githubPullRequests.upstreamRemote": "never",
+	"extension-test-runner.debugOptions": {
+		"outFiles": [
+			"${workspaceFolder}/dist/**/*.js"
+		]
+	},
+	"files.associations": {
+		"**/*.conversation.json": "jsonc"
+	},
+	"workbench.editorAssociations": {
+		// Use the default diff editor instead of the default custom editor view.
+		"{git,gitlens}:/**/*.w.json": "default",
+		"*.workspaceRecording.jsonl": "web-editor"
+	},
+	"editor.experimental.preferTreeSitter.typescript": false,
+	"editor.experimental.preferTreeSitter.regex": false,
+	"editor.experimental.preferTreeSitter.css": true,
+	"mochaExplorer.files": "dist/test-unit.js",
+	"mochaExplorer.ui": "tdd",
+	"mochaExplorer.timeout": 5000,
+	"web-editors.editorTypes": {
+		"ast.w": "https://microsoft.github.io/vscode-web-editor-text-tools/?editor=ast-viewer",
+		"textRange.w": "https://microsoft.github.io/vscode-web-editor-text-tools/?editor=selection-editor",
+		"jsonUi.w": "https://microsoft.github.io/vscode-web-editor-json-ui/",
+		"diff.w": "https://microsoft.github.io/vscode-web-editor-text-tools/?editor=diff",
+		"text.w": "https://microsoft.github.io/vscode-web-editor-text-tools/?editor=text",
+		"recording.w.json": "https://microsoft.github.io/vscode-workbench-recorder-viewer/",
+		"scoredEdits.w.json": "https://microsoft.github.io/vscode-workbench-recorder-viewer/?editRating",
+		"workspaceRecording.jsonl": "https://microsoft.github.io/vscode-workbench-recorder-viewer/?jsonl=true",
+	},
+	"explorer.fileNesting.patterns": {
+		"vscode.d.ts": "vscode.proposed.*.ts",
+	},
 	"git.diagnosticsCommitHook.enabled": true,
 	"git.diagnosticsCommitHook.sources": {
 		"*": "error",
 		"ts": "warning",
 		"eslint": "warning"
 	},
-	"git.worktreeIncludeFiles": [
-		"product.overrides.json"
-	],
-	// --- GitHub ---
-	"githubPullRequests.experimental.createView": true,
-	"githubPullRequests.assignCreated": "${user}",
-	"githubPullRequests.defaultMergeMethod": "squash",
-	"githubPullRequests.ignoredPullRequestBranches": [
-		"main"
-	],
 	"githubPullRequests.codingAgent.enabled": true,
 	"githubPullRequests.codingAgent.uiIntegration": true,
-	// --- Testing & Debugging ---
-	"testing.autoRun.mode": "rerun",
-	"debug.javascript.terminalOptions": {
-		"outFiles": [
-			"${workspaceFolder}/out/**/*.js",
-			"${workspaceFolder}/build/**/*.js"
-		]
+	"python-envs.defaultEnvManager": "ms-python.python:system",
+	"python-envs.pythonProjects": [],
+	"chat.tools.terminal.autoApprove": {
+		"npx vitest": true
 	},
-	"extension-test-runner.debugOptions": {
-		"outFiles": [
-			"${workspaceFolder}/extensions/*/out/**/*.js",
-		]
-	},
-	// --- Coverage ---
-	"lcov.path": [
-		"./.build/coverage/lcov.info",
-		"./.build/coverage-single/lcov.info"
-	],
-	"lcov.watch": [
-		{
-			"pattern": "**/*.test.js",
-			"command": "${workspaceFolder}/scripts/test.sh --coverage --run ${file}",
-			"windows": {
-				"command": "${workspaceFolder}\\scripts\\test.bat --coverage --run ${file}"
-			}
-		}
-	],
-	// --- Tools ---
-	"npm.exclude": "**/extensions/**",
-	"eslint.useFlatConfig": true,
-	"emmet.excludeLanguages": [],
-	"gulp.autoDetect": "off",
-	"rust-analyzer.linkedProjects": [
-		"cli/Cargo.toml"
-	],
-	"conventionalCommits.scopes": [
-		"tree",
-		"scm",
-		"grid",
-		"splitview",
-		"table",
-		"list",
-		"git",
-		"sash"
-	],
-	// --- Workbench ---
-	"editor.aiStats.enabled": true, // Team selfhosting on ai stats
-	"azureMcp.enabledServices": [
-		"kusto" // Needed for kusto tool in data.prompt.md
-	],
-	"azureMcp.serverMode": "all",
-	"azureMcp.readOnly": true,
-	"debug.breakpointsView.presentation": "tree",
 	"chat.agentSkillsLocations": {
 		".github/skills/.local": true,
 		".agents/skills/.local": true,
