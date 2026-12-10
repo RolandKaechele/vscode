@@ -1,0 +1,27 @@
+= VS Code 1.147 Changelog (Full Upstream - includes GitHub Copilot extension)
+:toc:
+:toclevels: 1
+:sectnums:
+
+Bug fixes and enhancements merged from upstream `release/1.147` into
+`release/1.146`, covering the complete upstream change set, split into the
+core/workbench changes (also applied to this fork) and the changes scoped to
+the `extensions/copilot` built-in extension (NOT applied to this fork - see
+link:v1.147-changelog-without-copilot-extension.adoc[the fork changelog] for
+what actually landed here). Each entry links to the originating pull request
+on https://github.com/microsoft/vscode[microsoft/vscode] where one could be
+identified from the commit message.
+
+== Core and Workbench Changes
+
+include::v1.147-changelog-without-copilot-extension.adoc[tag=core-entries]
+
+== GitHub Copilot Extension Changes (`extensions/copilot`, not applied to this fork)
+
+* [cherry-pick] ci: install the Kerberos headers in the chat-lib Azure Pipelines jobs (link:https://github.com/microsoft/vscode/pull/348831[#348831])
+* build: skip sysroot check for chat-lib npm package (link:https://github.com/microsoft/vscode/pull/347610[#347610])
+* byok: omit default Responses API truncation for BYOK endpoints (link:https://github.com/microsoft/vscode/pull/348435[#348435])
+* chat-lib: declare vscode-languageserver-types and resolve with the require condition (link:https://github.com/microsoft/vscode/pull/347042[#347042])
+* Engineering - declare chat-lib's postinstall when the extraction creates its sources (link:https://github.com/microsoft/vscode/pull/347272[#347272])
+* nes: serve documents of every scheme except a denylist (link:https://github.com/microsoft/vscode/pull/348246[#348246])
+* Provide TypeScript structural diffs in Copilot (link:https://github.com/microsoft/vscode/pull/346114[#346114])
