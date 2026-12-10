@@ -62,10 +62,13 @@ extensions/copilot from release/1.116_orig" and point it at this prompt file.
    `.github/instructions/copilot-extension-release-merge.instructions.md`
    for when `-X theirs` stops being safe on later merges).
 5. Validate the extension compiles **standalone**, independent of any
-   sibling full vscode monorepo checkout: `npm install` (several minutes)
-   then `npm run compile` (a few seconds). Also run `npm run package`
-   (`vsce package`) as the strongest proof — it packages the compiled
-   `dist/` into a `.vsix` with no extra build hook required.
+   sibling full vscode monorepo checkout. **Ask the user to run `npm
+   install`, then `npm run compile`, then `npm run package` (`vsce package`)
+   themselves** and report back the result — these are long-running and
+   their completion can't be reliably polled by the agent (see
+   `.github/instructions/init-environment.instructions.md`). `npm run
+   package` is the strongest proof: it packages the compiled `dist/` into a
+   `.vsix` with no extra build hook required.
 6. Delete the temporary branch once merged:
    `git branch -D copilot-ext-{VERSION}`.
 7. **Do not push** unless the user explicitly asks for it — leave the merge
