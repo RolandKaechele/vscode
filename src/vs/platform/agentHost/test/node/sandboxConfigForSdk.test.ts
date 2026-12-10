@@ -260,6 +260,63 @@ suite('buildSandboxConfigForSdk', () => {
 			}
 		});
 
+		test('forwards environment credentials independently of authentication on every platform', () => {
+			const maskedCredentials = {
+				envVars: { MY_API_TOKEN: { injectHosts: ['api.example.com', '*.example.org'] } },
+				authenticategit: true,
+				authenticategh: true,
+			};
+			for (const platform of ['linux', 'darwin', 'win32'] as const) {
+				assert.deepStrictEqual([undefined, {}, maskedCredentials, { envVars: {} }].map(value => buildSandboxConfigForSdk(platform, {
+					enabled: AgentSandboxEnabledValue.On,
+					authenticateGit: false,
+					authenticateGh: false,
+					credentials: value,
+				})), [undefined, {}, maskedCredentials.envVars, {}].map(envVars => ({
+					...expectedSandboxConfig(),
+					auth: { git: false, gh: false },
+					...(envVars !== undefined ? { credentials: { envVars } } : {}),
+				})));
+				assert.strictEqual(buildSandboxConfigForSdk(platform, {
+					enabled: AgentSandboxEnabledValue.Off,
+					credentials: maskedCredentials,
+				}), undefined);
+			}
+		});
+
+		test('validates environment credential entries and leaves destination patterns to the runtime', () => {
+			assert.deepStrictEqual([
+				{},
+				{ envVars: {} },
+				{
+					envVars: {
+						env_name1: { injectHosts: ['google.com'] },
+						env_name2: { injectHosts: ['yahoo.com'] },
+					}
+				},
+				{ envVars: { MY_API_TOKEN: { injectHosts: [] } } },
+				{ envVars: { MY_API_TOKEN: { injectHosts: ['*'] } } },
+				null,
+				[],
+				{ envVars: null },
+				{ envVars: [] },
+				{ envVars: 'MY_API_TOKEN' },
+				{ envVars: { MY_API_TOKEN: null } },
+				{ envVars: { MY_API_TOKEN: [] } },
+				{ envVars: { MY_API_TOKEN: 'api.example.com' } },
+				{ envVars: { MY_API_TOKEN: {} } },
+				{ envVars: { MY_API_TOKEN: { injectHosts: 'api.example.com' } } },
+				{ envVars: { MY_API_TOKEN: { injectHosts: [123] } } },
+				{
+					envVars: {
+						env_name1: { injectHosts: ['google.com'] },
+						env_name2: { injectHosts: [null] },
+					}
+				},
+			].map(maskedCredentials => sandboxConfigSchema.validate(AgentHostSandboxConfigKey.Sandbox, { credentials: maskedCredentials })),
+				[true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]);
+		});
+
 	});
 
 	suite('filesystem policy', () => {

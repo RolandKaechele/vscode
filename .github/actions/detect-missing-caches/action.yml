@@ -13,18 +13,13 @@ outputs:
   linux:
     description: "'true' when the Linux job needs to run."
     value: ${{ steps.detect.outputs.linux }}
-  macOS:
-    description: "'true' when the macOS job needs to run."
-    value: ${{ steps.detect.outputs.macOS }}
+  # Commented out with the macOS job of pr-node-modules.yml (see there).
+  # macOS:
+  #   description: "'true' when the macOS job needs to run."
+  #   value: ${{ steps.detect.outputs.macOS }}
   windows:
     description: "'true' when the Windows job needs to run."
     value: ${{ steps.detect.outputs.windows }}
-  copilot-linux:
-    description: "'true' when the Copilot (Linux) job needs to run."
-    value: ${{ steps.detect.outputs.copilot-linux }}
-  copilot-windows:
-    description: "'true' when the Copilot (Windows) job needs to run."
-    value: ${{ steps.detect.outputs.copilot-windows }}
 
 runs:
   using: composite

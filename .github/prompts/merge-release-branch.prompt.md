@@ -65,14 +65,16 @@ file.
      defaulted to `false`, even if upstream flipped them to `true`
    - grep `eslint.config.js` for `pluginCopilotLocal|copilot-local|.eslintplugin`
      and `// copilot extension -` afterwards and strip anything reintroduced
-5. Have the user run `npm install`, then `npm run typecheck-client`,
-   then `npm run compile` themselves in a plain PowerShell terminal, rather
+5. Have the user run `pnpm install`, then `pnpm run typecheck-client`,
+   then `pnpm run compile` themselves in a plain PowerShell terminal, rather
    than running them yourself, to confirm no dangling references remain from
    the upstream refactor or the exclusion cleanup:
    - First give them the environment setup from
      `.github/instructions/init-environment.instructions.md`
      (`fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression`
-     then `fnm use`) to run once in that terminal.
+     then `fnm use`, then `corepack enable` and
+     `corepack prepare pnpm@12.16.0 --activate` if `pnpm` isn't on `PATH` yet)
+     to run once in that terminal.
    - These commands can run for minutes, and VS Code's terminal integration
      has been seen to lose track of whether a long command actually
      finished (sometimes needing a full VS Code restart to recover) — so

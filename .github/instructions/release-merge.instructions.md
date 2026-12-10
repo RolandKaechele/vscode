@@ -40,15 +40,25 @@ CLI/agent extension and its build/CI integration). When merging an upstream
   `@github/copilot`/`@github/copilot-sdk` npm package used by
   `src/vs/platform/agentHost/**`, or the `src/vs/sessions/contrib/copilotChatSessions/**`
   feature area — these are separate from the excluded extension.
-- After resolving conflicts, run `npm install` first (the merge usually bumps
-  `package.json`/`package-lock.json` — new/updated dependencies like
+- After resolving conflicts, run `pnpm install` first (the merge usually bumps
+  `package.json`/`pnpm-lock.yaml` — new/updated dependencies like
   `@types/*` packages won't be on disk yet, causing spurious
-  `typecheck-client`/`npm run compile` type errors that look like
+  `typecheck-client`/`pnpm run compile` type errors that look like
   code issues but are just a stale `node_modules`), then run
-  `npm run typecheck-client` to confirm no dangling references remain
+  `pnpm run typecheck-client` to confirm no dangling references remain
   (deleted/renamed exports, missing enum members, etc.) from the upstream
   refactor.
-- Also run `npm run compile` once, since the merge can touch `build/gulpfile*.ts`
+- `pnpm-workspace.yaml`'s `allowBuilds` map pins true/false for every
+  dependency with an install/postinstall script (`strictDepBuilds: true`
+  rejects anything undecided). If `pnpm install` fails with
+  `ERR_PNPM_IGNORED_BUILDS`, pnpm has already appended a
+  `<package>: set this to true or false` placeholder line to the file for a
+  package that just started shipping a lifecycle script (or a fork-only
+  devDependency, such as `yarn`, that had never been classified) — read the
+  package's own `scripts.preinstall`/`postinstall` to judge whether it's
+  safe, replace the placeholder with `true` or `false` accordingly, and
+  re-run `pnpm install`.
+- Also run `pnpm run compile` once, since the merge can touch `build/gulpfile*.ts`
   and `build/lib/**` directly — `typecheck-client` only type-checks
   `src/`, it won't catch build-script breakage from the exclusion cleanup.
 - `git commit`-ing the merge runs the husky `pre-commit` hook
@@ -65,13 +75,24 @@ CLI/agent extension and its build/CI integration). When merging an upstream
   harness instead of the built-in experience) must keep a default value of
   `false` whenever they appear, even if an upstream release branch changes
   their default to `true`. If a merge introduces or flips these defaults,
-  revert just the default value (not unrelated code in the same file).
+  revert just the default value (not unrelated code in the same file). If the
+  setting backs a VS Code configuration `policy:` (e.g.
+  `chat.editor.preferCopilotHarness`), `build/lib/policies/policyData.jsonc`
+  also embeds that default and needs regenerating to match — do not hand-edit
+  it. `pnpm run export-policy-data` requires the user's own GitHub auth and
+  spawns the full Electron app for several minutes (see
+  [vscode-policy.md](../skills/policy-and-managed-settings/vscode-policy.md)),
+  so ask the user to run it rather than invoking it directly. It also needs
+  read access to the private `microsoft/vscode-distro` repo; if the user
+  doesn't have that access, regeneration isn't possible and a hand-edit of
+  just the changed `default` value(s) (noting the access gap in the commit
+  message) is the only fallback.
 - `eslint.config.js` imports `./extensions/copilot/.eslintplugin/index.ts` and
   has large copilot-only override blocks (search for `// copilot extension -`).
   It often merges cleanly with no conflict markers even after the extension is
   deleted, silently reintroducing the broken import — this only surfaces when
   the hygiene pre-commit hook runs ESLint (`ERR_MODULE_NOT_FOUND` on
-  `.eslintplugin/index.ts`), not during `npm run compile`. After every merge,
+  `.eslintplugin/index.ts`), not during `pnpm run compile`. After every merge,
   grep `eslint.config.js` for `pluginCopilotLocal|copilot-local|.eslintplugin`
   and `// copilot extension -` and remove the import line plus all matching
   override blocks. Leftover `extensions/copilot/**` glob entries used only as
@@ -107,7 +128,7 @@ CLI/agent extension and its build/CI integration). When merging an upstream
   fix for each pair is almost always to `git add` the new path (the
   conflict message says its content was "left in tree" already) while
   leaving the old `extensions/copilot/**` path deleted.
-- After resolving conflicts (and again after `npm run compile` succeeds),
+- After resolving conflicts (and again after `pnpm run compile` succeeds),
   audit for upstream changes that git applied to neither side: compute the
   set of files upstream added between the merge-base and `{NEW}_orig`
   (`git diff --name-only --diff-filter=A <merge-base> origin/release/{NEW}_orig`)
@@ -118,7 +139,7 @@ CLI/agent extension and its build/CI integration). When merging an upstream
   anything in the second set but not the first is a file upstream touched
   that our merge left completely untouched, which usually means a missing
   module, a missing type/property, or a stale test expectation that
-  `typecheck-client`/`npm run compile` will surface one file at a time.
+  `typecheck-client`/`pnpm run compile` will surface one file at a time.
   Restoring these is normally just `git checkout origin/release/{NEW}_orig
   -- <path>` followed by `git add`.
 - Before accepting "theirs" for a file on the assumption that it's pure
